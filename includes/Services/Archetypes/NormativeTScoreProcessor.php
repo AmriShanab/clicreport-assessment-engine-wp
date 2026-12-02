@@ -137,13 +137,17 @@ final class NormativeTScoreProcessor implements ArchetypeProcessorInterface {
                 $scaleKey  = (string) $scale['scale_key'];
                 $scaleType = (string) $scale['scale_type'];
 
-                $raterScores = [];
+                $raterScores     = [];
+                $firstValidRater = null;
                 for ( $r = 1; $r <= max( 3, $activeRatersCount ); $r++ ) {
-                    $rawVal = $this->extractRaterScoreValue( $inputData, $scaleKey, $r );
+                    $rawVal            = $this->extractRaterScoreValue( $inputData, $scaleKey, $r );
                     $raterScores[ $r ] = AssessmentScorer::classifyTScoreByProfile( $rawVal, $scaleType, $tScoreProfile );
+                    if ( null === $firstValidRater && null !== $raterScores[ $r ]['score'] ) {
+                        $firstValidRater = $r;
+                    }
                 }
 
-                if ( null === $raterScores[1]['score'] && empty( $inputData[ "{$scaleKey}_1" ] ) && ! isset( $inputData['informant_one'] ) ) {
+                if ( null === $firstValidRater && 'teacher_only' !== $scale['rater_restriction'] ) {
                     continue;
                 }
 
@@ -181,8 +185,12 @@ final class NormativeTScoreProcessor implements ArchetypeProcessorInterface {
                     }
                 }
 
-                $possNameEsc = esc_html( $context['possessive_name'] );
-                $rawRangeEsc = esc_html( (string) ( $raterScores[1]['raw_range'] ?? 'N/A' ) );
+                $primaryRater = $firstValidRater ?? 1;
+                $possNameEsc  = esc_html( $context['possessive_name'] );
+                $rawRangeEsc  = esc_html( (string) ( $raterScores[ $primaryRater ]['raw_range'] ?? 'average' ) );
+                if ( 'N/A' === $rawRangeEsc || '' === $rawRangeEsc ) {
+                    $rawRangeEsc = 'average';
+                }
 
                 $line  = "<p class='{$pClass}'><{$tag}>{$titleEsc}:</{$tag}> {$scaleDesc} {$possNameEsc} ";
                 $line .= $isComp ? "overall level of {$titleEsc} was rated to be in the " : 'received ratings within the ';
@@ -192,9 +200,9 @@ final class NormativeTScoreProcessor implements ArchetypeProcessorInterface {
                     $scaleContext   = array_merge(
                         $context,
                         [
-                            'range'      => $raterScores[1]['range'],
-                            'score'      => $raterScores[1]['score'],
-                            'percentile' => $raterScores[1]['percentile'],
+                            'range'      => $raterScores[ $primaryRater ]['range'],
+                            'score'      => $raterScores[ $primaryRater ]['score'],
+                            'percentile' => $raterScores[ $primaryRater ]['percentile'],
                         ]
                     );
                     $line          .= ' ' . NarrativeInterpolator::render( $scale['elevated_template'], $scaleContext );
@@ -479,9 +487,13 @@ final class NormativeTScoreProcessor implements ArchetypeProcessorInterface {
                         $le_pro_ae = " {$possName} {$rel_two} reported concerns within the {$r2_lea} range for learning problems.";
                     }
 
-                    if ( $activeRatersCount >= 3 ) {
-                        $sc_pro_af = " Additionally, {$inf_thr} reported concerns within the {$r3_sch} range on this composite.";
-                        $le_pro_af = " Additionally, {$inf_thr} reported concerns within the {$r3_lea} range on this measure.";
+                    if ( $activeRatersCount >= 3 && $isTeacher3 ) {
+                        if ( null !== $r3_sch && 'N/A' !== $r3_sch ) {
+                            $sc_pro_af = " Additionally, {$inf_thr} reported concerns within the {$r3_sch} range on this composite.";
+                        }
+                        if ( null !== $r3_lea && 'N/A' !== $r3_lea ) {
+                            $le_pro_af = " Additionally, {$inf_thr} reported concerns within the {$r3_lea} range on this measure.";
+                        }
                     }
                 }
 
@@ -573,13 +585,17 @@ final class NormativeTScoreProcessor implements ArchetypeProcessorInterface {
             }
 
             // Study skills breakdown
-            $r1_study = $scaleRanges['study_skills'][1] ?? null;
-            $r2_study = $scaleRanges['study_skills'][2] ?? 'Average';
-            $adapt_study = "";
+            $r1_study     = $scaleRanges['study_skills'][1] ?? null;
+            $r2_study     = $scaleRanges['study_skills'][2] ?? null;
+            $r1StudyValid = ( null !== $r1_study && 'N/A' !== $r1_study );
+            $r2StudyValid = ( null !== $r2_study && 'N/A' !== $r2_study );
+            $adapt_study  = "";
             if ( ! $isPreschool && $activeRatersCount >= 2 ) {
-                if ( null !== $r1_study && 'N/A' !== $r1_study ) {
+                if ( $r1StudyValid && $r2StudyValid ) {
                     $adapt_study = " Additionally, {$inf_one} rated the area of Study Skills to be within the {$r1_study} range, and {$inf_two} rated {$r2_study} concerns for study skills.";
-                } else {
+                } elseif ( $r1StudyValid ) {
+                    $adapt_study = " Additionally, {$inf_one} rated the area of Study Skills to be within the {$r1_study} range.";
+                } elseif ( $r2StudyValid ) {
                     $adapt_study = " Additionally, {$inf_two} rated {$r2_study} concerns for study skills.";
                 }
             }
@@ -605,7 +621,7 @@ final class NormativeTScoreProcessor implements ArchetypeProcessorInterface {
             $adapt_daily = "";
             if ( 1 === $activeRatersCount ) {
                 $r1_daily = $scaleRanges['daily_living'][1] ?? 'Average';
-                if ( 'Average' !== $r1_daily ) {
+                if ( 'Average' !== $r1_daily && 'N/A' !== $r1_daily ) {
                     $adapt_daily = " Additionally, {$inf_one} rated {$possName} daily living skills to be within the {$r1_daily} range.";
                 }
             }
@@ -625,7 +641,8 @@ final class NormativeTScoreProcessor implements ArchetypeProcessorInterface {
                 if ( $r3_allAvg ) {
                     $condition_z = " {$inf_thr}, {$possName} {$rel_thr}, indicated Average functioning across all domains of adaptability.";
                 } else {
-                    $condition_z = " {$inf_thr}, {$possName} {$rel_thr}, indicated functioning within the {$r3_overall} range for overall adaptability. More specifically, {$inf_thr} reported {$possName} ability to adapt to changes within the {$r3_adapt} range, {$his_her} ability to interact with peers within the {$r3_social} range, {$his_her} ability to utilize effective Study Skills within the {$r3_study} range, and {$his_her} ability to lead a group effectively within the {$r3_lead} range. Additionally, {$inf_thr} reported {$possName} ability to communicate effectively at school within the {$r3_func} range.";
+                    $studyPart3  = ( 'N/A' !== $r3_study ) ? " {$his_her} ability to utilize effective Study Skills within the {$r3_study} range," : '';
+                    $condition_z = " {$inf_thr}, {$possName} {$rel_thr}, indicated functioning within the {$r3_overall} range for overall adaptability. More specifically, {$inf_thr} reported {$possName} ability to adapt to changes within the {$r3_adapt} range, {$his_her} ability to interact with peers within the {$r3_social} range,{$studyPart3} and {$his_her} ability to lead a group effectively within the {$r3_lead} range. Additionally, {$inf_thr} reported {$possName} ability to communicate effectively at school within the {$r3_func} range.";
                 }
             }
 

@@ -40,7 +40,14 @@ final class InformantManager {
             }
 
             $relLower  = strtolower( $relation );
-            $isTeacher = str_contains( $relLower, 'teacher' ) || str_contains( $relLower, 'educator' ) || str_contains( $relLower, 'instructor' );
+            $isTeacher = str_contains( $relLower, 'teacher' )
+                || str_contains( $relLower, 'educator' )
+                || str_contains( $relLower, 'instructor' )
+                || str_contains( $relLower, 'coach' )
+                || str_contains( $relLower, 'interventionist' )
+                || str_contains( $relLower, 'specialist' )
+                || str_contains( $relLower, 'counselor' )
+                || str_contains( $relLower, 'tutor' );
             $isSelf    = str_contains( $relLower, 'self' ) || str_contains( $relLower, 'student' ) || str_contains( $relLower, 'examinee' );
 
             $informants[ $i ] = [
@@ -113,14 +120,14 @@ final class InformantManager {
         $title  = esc_html( (string) $scale['title'] );
         $desc   = wp_kses_post( (string) $scale['description'] );
 
-        $html      = "<p class='{$pClass}'><{$tag}>{$title}:</{$tag}> {$desc} ";
-        $r1Teacher = $informants[0]['is_teacher'];
-        $r2Teacher = ( $raterCount >= 2 && $informants[1]['is_teacher'] );
-        $r3Teacher = ( $raterCount >= 3 && $informants[2]['is_teacher'] );
-
+        $html    = "<p class='{$pClass}'><{$tag}>{$title}:</{$tag}> {$desc} ";
         $r1Range = esc_html( (string) ( $scores[1]['range'] ?? 'N/A' ) );
         $r2Range = esc_html( (string) ( $scores[2]['range'] ?? 'N/A' ) );
         $r3Range = esc_html( (string) ( $scores[3]['range'] ?? 'N/A' ) );
+
+        $r1Teacher = $informants[0]['is_teacher'] && ( 'N/A' !== $r1Range );
+        $r2Teacher = ( $raterCount >= 2 && $informants[1]['is_teacher'] && ( 'N/A' !== $r2Range ) );
+        $r3Teacher = ( $raterCount >= 3 && $informants[2]['is_teacher'] && ( 'N/A' !== $r3Range ) );
 
         $possEsc = esc_html( $possName );
         $r1Rel   = esc_html( $informants[0]['relation'] );

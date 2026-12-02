@@ -152,5 +152,102 @@ final class ArchetypeProcessorsTest {
             CraeAssert::contains( 'Cognitive Regulation Index:', $output['narrative_html'], 'BRIEF-2 includes Cognitive Regulation Index synthesis' );
             CraeAssert::contains( 'The BRIEF-2 Rating Scales assess a rater\'s response pattern', $output['narrative_html'], 'BRIEF-2 includes validity scales interpretation' );
         }
+
+        // Verify BASC-3 Social-Emotional with two parent raters (mother & father) omits N/A from teacher-only scales
+        $basc3Tpl = $templateRepo->findBySlug( 'report-basc-3-social-emotional' );
+        if ( ! empty( $basc3Tpl ) ) {
+            $basc3Input = [
+                'first_name'                 => 'AmriShanab',
+                'gender'                     => 'male',
+                '0'                          => 'Two-row',
+                'informant_one'              => 'TestRater1',
+                'informant_one_relationship' => 'mother',
+                'informant_two'              => 'TestRater2',
+                'informant_two_relationship' => 'father',
+                'externalizing_problems_1'   => 50,
+                'externalizing_problems_2'   => 50,
+                'hyperactivity_1'            => 50,
+                'hyperactivity_2'            => 50,
+                'aggression_1'               => 50,
+                'aggression_2'               => 50,
+                'conduct_problems_1'         => 50,
+                'conduct_problems_2'         => 50,
+                'internalizing_problems_1'   => 50,
+                'internalizing_problems_2'   => 50,
+                'anxiety_1'                  => 50,
+                'anxiety_2'                  => 50,
+                'depression_1'               => 50,
+                'depression_2'               => 50,
+                'somatization_1'             => 50,
+                'somatization_2'             => 50,
+                'attention_problems_1'       => 50,
+                'attention_problems_2'       => 50,
+                'behavioral_symptoms_1'      => 50,
+                'behavioral_symptoms_2'      => 50,
+                'atypicality_1'              => 50,
+                'atypicality_2'              => 50,
+                'withdrawal_1'               => 50,
+                'withdrawal_2'               => 50,
+                'adaptive_1'                 => 50,
+                'adaptive_2'                 => 50,
+                'adaptability_1'             => 50,
+                'adaptability_2'             => 50,
+                'social_skills_1'            => 50,
+                'social_skills_2'            => 50,
+                'leadership_1'               => 50,
+                'leadership_2'               => 50,
+                'daily_living_1'             => 50,
+                'daily_living_2'             => 50,
+                'functional_communication_1' => 50,
+                'functional_communication_2' => 50,
+            ];
+            $processor   = ArchetypeFactory::create( 't_score' );
+            $basc3Output = $processor->process( $basc3Tpl, [], [], $basc3Input, $narrativeRepo );
+            CraeAssert::true( 0 === preg_match( '/\b(N\/A|NA)\b/i', $basc3Output['narrative_html'] ), 'BASC-3 two-parent narrative contains no N/A' );
+            CraeAssert::contains( 'his mother, TestRater1 and father, TestRater2.', $basc3Output['narrative_html'], 'BASC-3 intro reflects father relationship' );
+
+            // Verify all relationship combinations (Parent/Teacher/Coach/Interventionist) produce zero N/A
+            $relCombos = [
+                [ 'mother', null, null ],
+                [ 'curriculumcoach', null, null ],
+                [ 'interventionist', 'father', null ],
+                [ 'math teacher', 'english teacher', null ],
+                [ 'aunt', 'uncle', 'curriculum coach' ],
+            ];
+            $isTeacherRole = static fn( string $rel ): bool => (bool) preg_match( '/teacher|coach|interventionist/i', $rel );
+            foreach ( $relCombos as $combo ) {
+                $comboInput = $basc3Input;
+                unset( $comboInput['0'], $comboInput['informant_two'], $comboInput['informant_two_relationship'] );
+                $roles = array_values( array_filter( $combo ) );
+                if ( count( $roles ) >= 2 ) {
+                    $comboInput['0'] = 'Two-row';
+                    $comboInput['informant_two'] = 'Rater2';
+                    $comboInput['informant_two_relationship'] = $roles[1];
+                }
+                if ( count( $roles ) >= 3 ) {
+                    $comboInput['1'] = 'Three-row';
+                    $comboInput['informant_three'] = 'Rater3';
+                    $comboInput['informant_three_relationship'] = $roles[2];
+                }
+                $comboInput['informant_one_relationship'] = $roles[0];
+                foreach ( $roles as $idx => $role ) {
+                    $rNum = $idx + 1;
+                    foreach ( [ 'externalizing_problems', 'hyperactivity', 'aggression', 'conduct_problems', 'internalizing_problems', 'anxiety', 'depression', 'somatization', 'attention_problems', 'behavioral_symptoms', 'atypicality', 'withdrawal', 'adaptive', 'adaptability', 'social_skills', 'leadership', 'functional_communication' ] as $k ) {
+                        $comboInput[ "{$k}_{$rNum}" ] = 50;
+                    }
+                    if ( $isTeacherRole( $role ) ) {
+                        $comboInput[ "school_problems_{$rNum}" ]   = 50;
+                        $comboInput[ "learning_problems_{$rNum}" ] = 50;
+                        $comboInput[ "study_skills_{$rNum}" ]      = 50;
+                        unset( $comboInput[ "daily_living_{$rNum}" ] );
+                    } else {
+                        $comboInput[ "daily_living_{$rNum}" ] = 50;
+                        unset( $comboInput[ "school_problems_{$rNum}" ], $comboInput[ "learning_problems_{$rNum}" ], $comboInput[ "study_skills_{$rNum}" ] );
+                    }
+                }
+                $res = $processor->process( $basc3Tpl, [], [], $comboInput, $narrativeRepo );
+                CraeAssert::true( 0 === preg_match( '/\b(N\/A|NA)\b/i', $res['narrative_html'] ), 'BASC-3 combo (' . implode( ',', $roles ) . ') has no N/A' );
+            }
+        }
     }
 }
