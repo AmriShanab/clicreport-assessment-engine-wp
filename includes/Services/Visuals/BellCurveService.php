@@ -162,32 +162,20 @@ final class BellCurveService {
     }
 
     /**
-     * Generate HTML matching ClicReport template DOM structure.
+     * Generate HTML matching ClicReport template DOM structure with scalable vector SVG.
      */
     public function generateHtml( string $templateName, array $bars ): string {
         $safeName = esc_html( $templateName );
         $html     = "<div class='summary-title bell-curve-header'>";
         $html    .= "<div class='copying-bell-curve' style='display:none;'>Copying...</div>";
         $html    .= "<div class='copied-bell-curve' style='display:none;'>Copied!</div>";
-        $html    .= "<h1><span class='text-white bold mvboli'>ClickReport's</span> {$safeName} Bell Curve: ";
-        $html    .= "<button type='button' class='copy-bell-curve' id='copy-bell-curve' style='float: right;'>Copy Bell Curve</button>";
+        $html    .= "<h1><span class='text-white bold mvboli'>ClickReport's</span> {$safeName} Bell Curve:";
+        $html    .= "<button type='button' class='copy-bell-curve' id='copy-bell-curve'>Copy Bell Curve</button>";
         $html    .= "</h1></div>";
 
-        $html .= "<div class='bell-curve' id='bell-curve'>";
-        $html .= "<img src='/wp-content/plugins/clicreport-assessment-engine/assets/images/bell-curve-empty.svg' class='bell-curve-bg' alt='Normal Distribution Bell Curve' />";
-        $html .= "<div class='bell-curve-container'>";
-
-        foreach ( $bars as $bar ) {
-            $key      = esc_attr( $bar['scale_key'] );
-            $title    = esc_html( $bar['title'] );
-            $score    = esc_html( (string) $bar['score'] );
-            $widthCss = esc_attr( $bar['width_css'] );
-            $color    = esc_attr( $bar['color'] );
-
-            $html .= "<div class='bar {$key}_bar' style='width:{$widthCss}; background:{$color};'>{$title} ({$score})</div>";
-        }
-
-        $html .= "</div></div>";
+        $html .= "<div class='bell-curve cr-bell-curve-card' id='bell-curve'>";
+        $html .= $this->generateSvg( $templateName, $bars );
+        $html .= "</div>";
         return $html;
     }
 
@@ -198,11 +186,16 @@ final class BellCurveService {
         $safeTitle = esc_html( $templateName );
 
         // Bell curve baseline coordinates
-        $curveTop    = 60;
-        $curveBottom = 220;
-        $leftPad     = 80;
-        $rightPad    = 720;
-        $plotWidth   = $rightPad - $leftPad; // 640px
+        $curveTop    = 58;
+        $curveBottom = 218;
+        $leftPad     = 64;
+        $rightPad    = 736;
+        $plotWidth   = $rightPad - $leftPad; // 672px
+
+        $barStartY = $curveBottom + 58;
+        $barHeight = 20;
+        $barGap    = 8;
+        $height    = max( $height, $barStartY + ( count( $bars ) * ( $barHeight + $barGap ) ) + 20 );
 
         // Standard deviations and standard score ticks (-3 to +3 SD, scores 55 to 145)
         $ticks = [
@@ -258,21 +251,18 @@ final class BellCurveService {
         }
 
         // Overlay horizontal score bars
-        $barStartY = $curveBottom + 56;
-        $barHeight = 16;
-        $barGap    = 6;
-
         foreach ( $bars as $idx => $b ) {
-            $currentY   = $barStartY + ( $idx * ( $barHeight + $barGap ) );
-            $scorePct   = max( 0.0, min( 1.0, ( $b['clamped_score'] - 40.0 ) / 120.0 ) );
-            $bWidth     = max( 4.0, round( $scorePct * $plotWidth ) );
-            $bColor     = esc_attr( $b['color'] );
-            $bTitle     = esc_html( $b['title'] );
-            $bScore     = esc_html( (string) $b['score'] );
+            $currentY = $barStartY + ( $idx * ( $barHeight + $barGap ) );
+            $scorePct = max( 0.0, min( 1.0, ( ( $b['clamped_score'] ?? 100 ) - 40.0 ) / 120.0 ) );
+            $bWidth   = max( 6.0, round( $scorePct * $plotWidth ) );
+            $bColor   = esc_attr( (string) ( $b['color'] ?: '#0b708b' ) );
+            $bTitle   = esc_html( (string) ( ! empty( $b['title'] ) ? $b['title'] : ( $b['label'] ?? '' ) ) );
+            $bScore   = esc_html( (string) ( $b['score'] ?? '' ) );
 
             $svg .= "<g>";
-            $svg .= "<rect x='{$leftPad}' y='{$currentY}' width='{$bWidth}' height='{$barHeight}' rx='3' fill='{$bColor}' stroke='#64748b' stroke-width='0.5' />";
-            $svg .= "<text x='" . ( $leftPad + 6 ) . "' y='" . ( $currentY + 12 ) . "' font-size='11' font-weight='600' fill='#1e293b'>{$bTitle}: {$bScore}</text>";
+            $svg .= "<rect x='{$leftPad}' y='{$currentY}' width='{$plotWidth}' height='{$barHeight}' rx='4' fill='#f1f5f9' />";
+            $svg .= "<rect x='{$leftPad}' y='{$currentY}' width='{$bWidth}' height='{$barHeight}' rx='4' fill='{$bColor}' stroke='#475569' stroke-width='0.5' />";
+            $svg .= "<text x='" . ( $leftPad + 8 ) . "' y='" . ( $currentY + 14 ) . "' font-size='11' font-weight='600' fill='#0f172a'>{$bTitle}: {$bScore}</text>";
             $svg .= "</g>";
         }
 

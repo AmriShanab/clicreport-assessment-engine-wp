@@ -1600,3 +1600,86 @@ tr td.w-170 {
     width: 42%;
   }
 }
+
+/* ---------- Bell Curve Card (scalable for all .cr-report templates) ---------- */
+#content.cr-report #bell-curve-wrapper {
+  clear: both;
+  margin-top: 28px;
+  width: 100%;
+}
+
+#content.cr-report .bell-curve-header {
+  position: relative;
+  border-radius: var(--cr-radius-lg) var(--cr-radius-lg) 0 0;
+}
+
+#content.cr-report .bell-curve-header h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#content.cr-report .copy-bell-curve {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  float: none !important;
+  margin: 0;
+  min-width: 120px;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--cr-radius-sm);
+  background: var(--cr-accent);
+  color: #fff;
+  font: 600 13px/1 var(--cr-font);
+  cursor: pointer;
+}
+
+#content.cr-report .copy-bell-curve:hover {
+  background: var(--cr-accent-hover);
+}
+
+#content.cr-report .copying-bell-curve,
+#content.cr-report .copied-bell-curve {
+  position: absolute;
+  right: 12px;
+  top: -32px;
+  padding: 4px 14px;
+  border-radius: var(--cr-radius-sm);
+  font: 600 12px/1.4 var(--cr-font);
+  z-index: 10;
+}
+
+#content.cr-report .copying-bell-curve {
+  background: #fef9c3;
+  color: #713f12;
+  border: 1px solid #facc15;
+}
+
+#content.cr-report .copied-bell-curve {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #22c55e;
+}
+
+#content.cr-report .cr-bell-curve-card,
+#content.cr-report #bell-curve {
+  width: 100%;
+  margin: 0 0 24px;
+  padding: 16px;
+  box-sizing: border-box;
+  background: #fff;
+  border: 1px solid var(--cr-panel-border);
+  border-top: 0;
+  border-radius: 0 0 var(--cr-radius-lg) var(--cr-radius-lg);
+}
+
+#content.cr-report .cr-bell-curve-card svg,
+#content.cr-report #bell-curve svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
