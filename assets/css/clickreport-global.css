@@ -869,10 +869,6 @@ tr td.w-170 {
 #content.cr-report [class*="generate-narrative"]:hover {
   background: var(--cr-accent-hover);
 }
-#content.cr-report .action-buttons.cr-center-actions .generate-narrative {
-  margin-left: auto;
-  margin-right: auto;
-}
 
 /* FAQ / Instructions links (186 of the 188 templates): quiet secondary buttons */
 #content.cr-report :is(.faq-btn, .instructions-btn) {
@@ -1571,8 +1567,8 @@ tr td.w-170 {
   .cr-copy-equal
   a.copy-btn:is(.copy-picture-of-table, .copy-picture-of-graph)
   img {
-  aspect-ratio: 169 / 156.5;
-  transform: translateY(-3.2%);
+  aspect-ratio: 169 / 154.3;
+  transform: translateY(1.36%);
 }
 @media (max-width: 600px) {
   #content.cr-report .cr-copy-footer a.copy-btn {
@@ -1613,6 +1609,63 @@ tr td.w-170 {
     td:nth-child(2) {
     width: 42%;
   }
+}
+
+/* Templates that only ever have one rater (BASC-3 Self Report) */
+#table-container.cr-single-rater-only #table-cells thead td:first-child {
+  width: 25%;
+}
+#table-container.cr-single-rater-only #table-cells thead td:nth-child(2) {
+  width: 45%;
+}
+@media (max-width: 600px) {
+  #table-container.cr-single-rater-only #table-cells thead td:first-child {
+    width: 30%;
+  }
+  #table-container.cr-single-rater-only #table-cells thead td:nth-child(2) {
+    width: 42%;
+  }
+}
+
+/* confidence-interval column switched on: give both score columns more room */
+#table-container.cr-single-rater-only
+  #table-cells:has(.confidence-interval.show)
+  thead
+  td:first-child {
+  width: 22%;
+}
+#table-container.cr-single-rater-only
+  #table-cells:has(.confidence-interval.show)
+  thead
+  td:nth-child(2) {
+  width: 40%;
+}
+@media (max-width: 600px) {
+  #table-container.cr-single-rater-only
+    #table-cells:has(.confidence-interval.show)
+    thead
+    td:first-child {
+    width: 28%;
+  }
+  #table-container.cr-single-rater-only
+    #table-cells:has(.confidence-interval.show)
+    thead
+    td:nth-child(2) {
+    width: 34%;
+  }
+}
+
+/* ---------- Centered Generate Narrative button (opt-in) ---------- */
+#content.cr-report .action-buttons.cr-center-actions .generate-narrative {
+  margin-left: auto;
+  margin-right: auto;
+}
+#content.cr-report
+  .action-buttons.cr-center-actions
+  .copy-buttons.cr-copy-equal {
+  justify-content: center;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 /* ---------- Bell Curve Card (scalable for all .cr-report templates) ---------- */
