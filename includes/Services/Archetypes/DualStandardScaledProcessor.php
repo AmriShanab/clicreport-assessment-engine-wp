@@ -79,7 +79,7 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
         $bellCurveSvc  = new BellCurveService();
         $hasBellCurve  = $bellCurveSvc->isSupported($slug, 'dual_standard_scaled', $config);
 
-        if ('report-wisc-v' === $slug) {
+        if ( in_array( $slug, [ 'report-wisc-v', 'report-wisc-v-first-seven', 'report-wisc-v-first-seven-psivey-test' ], true ) ) {
             return $this->processWisc5Extended(
                 $templateRow,
                 $scales,
