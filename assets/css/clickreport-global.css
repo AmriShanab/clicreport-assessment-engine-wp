@@ -1701,9 +1701,11 @@ tr td.w-170 {
 }
 
 @media (max-width: 1280px) {
-  #content.cr-report .action-buttons .copy-buttons {
+  /* Same equal tiles, just placed under Generate Narrative and left-aligned */
+  #content.cr-report .action-buttons .copy-buttons.cr-copy-footer {
+    clear: none;
     justify-content: flex-start;
     margin-top: 24px;
-    clear: none;
+    padding-top: 0;
   }
 }
