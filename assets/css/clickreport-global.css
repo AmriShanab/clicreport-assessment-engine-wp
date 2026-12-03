@@ -869,6 +869,10 @@ tr td.w-170 {
 #content.cr-report [class*="generate-narrative"]:hover {
   background: var(--cr-accent-hover);
 }
+#content.cr-report .action-buttons.cr-center-actions .generate-narrative {
+  margin-left: auto;
+  margin-right: auto;
+}
 
 /* FAQ / Instructions links (186 of the 188 templates): quiet secondary buttons */
 #content.cr-report :is(.faq-btn, .instructions-btn) {
