@@ -1527,3 +1527,76 @@ tr td.w-170 {
 #table-container #table-cells td {
   overflow-wrap: anywhere;
 }
+
+/* ---------- Copy buttons: full-width row at the very bottom, equal sizes ----------
+   Opt-in through .cr-copy-footer, so other templates are not affected. */
+#content.cr-report .copy-buttons.cr-copy-footer {
+  clear: both; /* sit below both the .left and .right columns */
+  width: 100%;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 24px;
+}
+#content.cr-report .cr-copy-footer a.copy-btn {
+  flex: 0 0 calc((100% - 48px) / 5); /* five equal tiles (4 gaps x 12px) */
+  max-width: 181px;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px;
+}
+/* The PNGs have different built-in margins and shapes; these ratios make the
+   visible cards match. If the PNGs are re-exported on one canvas size,
+   replace both ratios with that size and drop the transform. */
+#content.cr-report .cr-copy-footer a.copy-btn img {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 169 / 153;
+}
+#content.cr-report
+  .cr-copy-footer
+  a.copy-btn:is(.copy-picture-of-table, .copy-picture-of-graph)
+  img {
+  aspect-ratio: 169 / 156.5;
+  transform: translateY(-3.2%);
+}
+@media (max-width: 600px) {
+  #content.cr-report .cr-copy-footer a.copy-btn {
+    flex-basis: calc((100% - 24px) / 3); /* 3 + 2 on phones */
+  }
+}
+
+/* ---------- Score table with ONE rater: wider name + definition columns ----------
+   Applies only while the second rater column is hidden; with 2-5 raters the
+   widths above stay as they are. */
+#table-container.cr-fit-single-rater
+  #table-cells
+  thead
+  tr:has(> #informer_title_t1.hide)
+  td:first-child {
+  width: 25%;
+}
+#table-container.cr-fit-single-rater
+  #table-cells
+  thead
+  tr:has(> #informer_title_t1.hide)
+  td:nth-child(2) {
+  width: 45%;
+}
+@media (max-width: 600px) {
+  /* phones: leave the single rater column enough room */
+  #table-container.cr-fit-single-rater
+    #table-cells
+    thead
+    tr:has(> #informer_title_t1.hide)
+    td:first-child {
+    width: 30%;
+  }
+  #table-container.cr-fit-single-rater
+    #table-cells
+    thead
+    tr:has(> #informer_title_t1.hide)
+    td:nth-child(2) {
+    width: 42%;
+  }
+}
