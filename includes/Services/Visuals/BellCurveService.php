@@ -180,89 +180,88 @@ final class BellCurveService {
     }
 
     /**
-     * Generate a responsive, standalone, vector SVG Bell Curve graph.
+     * Generate a responsive, standalone, vector SVG Bell Curve graph with overlaid score bars.
      */
-    public function generateSvg( string $templateName, array $bars, int $width = 800, int $height = 420 ): string {
-        $safeTitle = esc_html( $templateName );
+    public function generateSvg( string $templateName, array $bars, int $width = 800, int $height = 330 ): string {
+        $curveTop    = 24;
+        $curveBottom = 228;
+        $leftPad     = 36;
+        $rightPad    = 764;
+        $plotWidth   = $rightPad - $leftPad; // 728px (covers SS 40 to 160)
 
-        // Bell curve baseline coordinates
-        $curveTop    = 58;
-        $curveBottom = 218;
-        $leftPad     = 64;
-        $rightPad    = 736;
-        $plotWidth   = $rightPad - $leftPad; // 672px
-
-        $barStartY = $curveBottom + 58;
-        $barHeight = 20;
-        $barGap    = 8;
-        $height    = max( $height, $barStartY + ( count( $bars ) * ( $barHeight + $barGap ) ) + 20 );
-
-        // Standard deviations and standard score ticks (-3 to +3 SD, scores 55 to 145)
-        $ticks = [
-            [ 'sd' => '-3σ', 'ss' => '55',  'pr' => '0.1%', 'pct' => ( ( 55 - 40 ) / 120 ) ],
-            [ 'sd' => '-2σ', 'ss' => '70',  'pr' => '2%',   'pct' => ( ( 70 - 40 ) / 120 ) ],
-            [ 'sd' => '-1σ', 'ss' => '85',  'pr' => '16%',  'pct' => ( ( 85 - 40 ) / 120 ) ],
-            [ 'sd' => '0',   'ss' => '100', 'pr' => '50%',  'pct' => ( ( 100 - 40 ) / 120 ) ],
-            [ 'sd' => '+1σ', 'ss' => '115', 'pr' => '84%',  'pct' => ( ( 115 - 40 ) / 120 ) ],
-            [ 'sd' => '+2σ', 'ss' => '130', 'pr' => '98%',  'pct' => ( ( 130 - 40 ) / 120 ) ],
-            [ 'sd' => '+3σ', 'ss' => '145', 'pr' => '99.9%','pct' => ( ( 145 - 40 ) / 120 ) ],
-        ];
-
-        // Normal distribution Gaussian curve path calculation
+        // Normal distribution Gaussian curve path (SS 40..160 => z -4..+4, with SD=15 => z=(ss-100)/15)
         $pathData = [];
         for ( $x = 0; $x <= $plotWidth; $x += 4 ) {
-            $plotX = $leftPad + $x;
-            $t = ( $x / $plotWidth ); // 0.0 to 1.0 (score 40 to 160)
-            $z = ( $t - 0.5 ) * 6.0;  // -3.0 to +3.0
+            $plotX    = $leftPad + $x;
+            $ss       = 40.0 + ( ( $x / $plotWidth ) * 120.0 );
+            $z        = ( $ss - 100.0 ) / 15.0;
             $gaussian = exp( -0.5 * ( $z * $z ) );
-            $plotY = $curveBottom - ( $gaussian * 140 );
+            $plotY    = $curveBottom - ( $gaussian * 185.0 );
             $pathData[] = ( 0 === $x ? "M {$plotX},{$plotY}" : "L {$plotX},{$plotY}" );
         }
         $curvePath = implode( ' ', $pathData );
 
-        $svg  = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {$width} {$height}' width='100%' height='auto' style='font-family:-apple-system,BlinkMacSystemFont,\"Segoe UI\",Roboto,sans-serif;'>";
-        $svg .= "<defs>";
-        $svg .= "<linearGradient id='craeCurveGrad' x1='0' y1='0' x2='0' y2='1'>";
-        $svg .= "<stop offset='0%' stop-color='#3b82f6' stop-opacity='0.25' />";
-        $svg .= "<stop offset='100%' stop-color='#3b82f6' stop-opacity='0.02' />";
-        $svg .= "</linearGradient>";
-        $svg .= "</defs>";
+        $svg  = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {$width} {$height}' width='100%' height='auto' style='font-family:Arial,Helvetica,sans-serif;'>";
+        $svg .= "<rect x='0' y='0' width='{$width}' height='{$height}' rx='8' fill='#ffffff'/>";
 
-        // Background card
-        $svg .= "<rect x='0' y='0' width='{$width}' height='{$height}' rx='8' fill='#ffffff' stroke='#e2e8f0' stroke-width='1'/>";
-
-        // Title
-        $svg .= "<text x='{$leftPad}' y='38' font-size='16' font-weight='bold' fill='#1e293b'>ClickReport&#39;s {$safeTitle} Bell Curve</text>";
-
-        // Normal curve filled area
-        $svg .= "<path d='{$curvePath} L {$rightPad},{$curveBottom} L {$leftPad},{$curveBottom} Z' fill='url(#craeCurveGrad)' />";
-        // Normal curve line
-        $svg .= "<path d='{$curvePath}' fill='none' stroke='#2563eb' stroke-width='2.5' />";
-        // Baseline
-        $svg .= "<line x1='{$leftPad}' y1='{$curveBottom}' x2='{$rightPad}' y2='{$curveBottom}' stroke='#94a3b8' stroke-width='1.5' />";
-
-        // Grid lines & labels
-        foreach ( $ticks as $tick ) {
-            $tx = round( $leftPad + ( $tick['pct'] * $plotWidth ) );
-            $svg .= "<line x1='{$tx}' y1='{$curveTop}' x2='{$tx}' y2='{$curveBottom}' stroke='#cbd5e1' stroke-dasharray='3 3' stroke-width='1' />";
-            $svg .= "<text x='{$tx}' y='" . ( $curveBottom + 16 ) . "' font-size='11' text-anchor='middle' font-weight='600' fill='#334155'>{$tick['ss']}</text>";
-            $svg .= "<text x='{$tx}' y='" . ( $curveBottom + 30 ) . "' font-size='10' text-anchor='middle' fill='#64748b'>{$tick['sd']}</text>";
-            $svg .= "<text x='{$tx}' y='" . ( $curveBottom + 43 ) . "' font-size='9' text-anchor='middle' fill='#94a3b8'>{$tick['pr']}</text>";
+        // Vertical SD divider lines under the curve (55, 70, 85, 100, 115, 130, 145)
+        foreach ( [ 55, 70, 85, 100, 115, 130, 145 ] as $sdScore ) {
+            $pct      = ( $sdScore - 40.0 ) / 120.0;
+            $tx       = round( $leftPad + ( $pct * $plotWidth ), 1 );
+            $z        = ( $sdScore - 100.0 ) / 15.0;
+            $topY     = round( $curveBottom - ( exp( -0.5 * ( $z * $z ) ) * 185.0 ), 1 );
+            $svg     .= "<line x1='{$tx}' y1='{$topY}' x2='{$tx}' y2='{$curveBottom}' stroke='#64748b' stroke-width='1.1' />";
         }
 
-        // Overlay horizontal score bars
+        // Normal curve outline & baseline
+        $svg .= "<path d='{$curvePath}' fill='none' stroke='#0f172a' stroke-width='2.2' />";
+        $svg .= "<line x1='{$leftPad}' y1='{$curveBottom}' x2='{$rightPad}' y2='{$curveBottom}' stroke='#0f172a' stroke-width='1.8' />";
+
+        // Percentage region labels just above baseline
+        $regions = [
+            [ 'ss' => 47.5,  'txt' => '0.13%' ],
+            [ 'ss' => 62.5,  'txt' => '2.15%' ],
+            [ 'ss' => 77.5,  'txt' => '13.59%' ],
+            [ 'ss' => 92.5,  'txt' => '34.13%' ],
+            [ 'ss' => 107.5, 'txt' => '34.13%' ],
+            [ 'ss' => 122.5, 'txt' => '13.59%' ],
+            [ 'ss' => 137.5, 'txt' => '2.15%' ],
+            [ 'ss' => 152.5, 'txt' => '0.13%' ],
+        ];
+        foreach ( $regions as $reg ) {
+            $rx   = round( $leftPad + ( ( ( $reg['ss'] - 40.0 ) / 120.0 ) * $plotWidth ), 1 );
+            $svg .= "<text x='{$rx}' y='" . ( $curveBottom - 6 ) . "' font-size='11' font-weight='700' text-anchor='middle' fill='#0f172a'>{$reg['txt']}</text>";
+        }
+
+        // "Average" label + scale axis (40 to 160 by 10)
+        $centerX = round( $leftPad + ( 0.5 * $plotWidth ), 1 );
+        $axisY   = $curveBottom + 28;
+        $svg    .= "<text x='{$centerX}' y='" . ( $curveBottom + 17 ) . "' font-size='12' font-weight='600' text-anchor='middle' fill='#334155'>Average</text>";
+        $svg    .= "<line x1='{$leftPad}' y1='{$axisY}' x2='{$rightPad}' y2='{$axisY}' stroke='#0f172a' stroke-width='1.6' />";
+
+        for ( $s = 40; $s <= 160; $s += 10 ) {
+            $tx   = round( $leftPad + ( ( ( $s - 40.0 ) / 120.0 ) * $plotWidth ), 1 );
+            $svg .= "<line x1='{$tx}' y1='" . ( $axisY - 4 ) . "' x2='{$tx}' y2='" . ( $axisY + 4 ) . "' stroke='#0f172a' stroke-width='1.4' />";
+            $svg .= "<text x='{$tx}' y='" . ( $axisY + 18 ) . "' font-size='11' font-weight='600' text-anchor='middle' fill='#0f172a'>{$s}</text>";
+        }
+
+        // Overlaid horizontal score bars inside the Bell Curve with distinct per-row colors
+        $rowPalette = [ '#d1d5db', '#d9ead3', '#fff29c', '#cfe2f3', '#ead1dc', '#fce5cd' ];
+        $barStartY  = 46;
+        $barHeight  = 21;
+        $barGap     = 5;
+
         foreach ( $bars as $idx => $b ) {
             $currentY = $barStartY + ( $idx * ( $barHeight + $barGap ) );
             $scorePct = max( 0.0, min( 1.0, ( ( $b['clamped_score'] ?? 100 ) - 40.0 ) / 120.0 ) );
-            $bWidth   = max( 6.0, round( $scorePct * $plotWidth ) );
-            $bColor   = esc_attr( (string) ( $b['color'] ?: '#0b708b' ) );
+            $bWidth   = max( 8.0, round( $scorePct * $plotWidth, 1 ) );
+            $bColor   = $rowPalette[ $idx % count( $rowPalette ) ];
             $bTitle   = esc_html( (string) ( ! empty( $b['title'] ) ? $b['title'] : ( $b['label'] ?? '' ) ) );
             $bScore   = esc_html( (string) ( $b['score'] ?? '' ) );
 
             $svg .= "<g>";
-            $svg .= "<rect x='{$leftPad}' y='{$currentY}' width='{$plotWidth}' height='{$barHeight}' rx='4' fill='#f1f5f9' />";
-            $svg .= "<rect x='{$leftPad}' y='{$currentY}' width='{$bWidth}' height='{$barHeight}' rx='4' fill='{$bColor}' stroke='#475569' stroke-width='0.5' />";
-            $svg .= "<text x='" . ( $leftPad + 8 ) . "' y='" . ( $currentY + 14 ) . "' font-size='11' font-weight='600' fill='#0f172a'>{$bTitle}: {$bScore}</text>";
+            $svg .= "<rect x='{$leftPad}' y='{$currentY}' width='{$bWidth}' height='{$barHeight}' rx='2' fill='{$bColor}' fill-opacity='0.92' stroke='#94a3b8' stroke-width='0.6' />";
+            $svg .= "<text x='" . ( $leftPad + 6 ) . "' y='" . ( $currentY + 14.5 ) . "' font-size='12' font-weight='600' fill='#0f172a'>{$bTitle} ({$bScore})</text>";
             $svg .= "</g>";
         }
 

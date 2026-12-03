@@ -658,11 +658,12 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
                 'visual_spatial'       => 'Visual Spatial',
                 'verbal_comprehension' => 'Verbal Comprehension',
             ];
+            $idx = 0;
             foreach ( $bellCurveScales as $bKey => $bLabel ) {
                 $val = $scoresEvaluated[ $bKey ]['score'] ?? null;
                 if ( null !== $val && is_numeric( $val ) ) {
-                    $metrics = $bellCurveSvc->computeMetrics( (float) $val, 'standard_score' );
-                    $bars[]  = array_merge( [ 'key' => $bKey, 'label' => $bLabel ], $metrics );
+                    $bars[] = $bellCurveSvc->computeMetrics( (float) $val, $bKey, $bLabel, $idx );
+                    $idx++;
                 }
             }
             if ( ! empty( $bars ) ) {
@@ -886,11 +887,12 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
                 'language_content_index'    => 'Language Content Index',
                 'language_structure_index'  => 'Language Structure Index',
             ];
+            $idx = 0;
             foreach ( $bellCurveScales as $bKey => $bLabel ) {
                 $val = $scoresEvaluated[ $bKey ]['score'] ?? null;
                 if ( null !== $val && is_numeric( $val ) ) {
-                    $metrics = $bellCurveSvc->computeMetrics( (float) $val, 'standard_score' );
-                    $bars[]  = array_merge( [ 'key' => $bKey, 'label' => $bLabel ], $metrics );
+                    $bars[] = $bellCurveSvc->computeMetrics( (float) $val, $bKey, $bLabel, $idx );
+                    $idx++;
                 }
             }
             if ( ! empty( $bars ) ) {

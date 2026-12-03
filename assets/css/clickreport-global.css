@@ -1627,19 +1627,19 @@ tr td.w-170 {
   justify-content: center;
   float: none !important;
   margin: 0;
-  min-width: 120px;
+  min-width: 130px;
   height: 36px;
   padding: 0 14px;
-  border: 0;
+  border: 1px solid #cbd5e1;
   border-radius: var(--cr-radius-sm);
-  background: var(--cr-accent);
-  color: #fff;
-  font: 600 13px/1 var(--cr-font);
+  background: #ffffff;
+  color: #132a46;
+  font: 700 13px/1 var(--cr-font);
   cursor: pointer;
 }
 
 #content.cr-report .copy-bell-curve:hover {
-  background: var(--cr-accent-hover);
+  background: #e2e8f0;
 }
 
 #content.cr-report .copying-bell-curve,
