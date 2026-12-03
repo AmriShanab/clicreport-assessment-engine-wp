@@ -504,12 +504,24 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
         $cdVal  = $this->extractScoreValue( $inputData, 'coding' );
         $ssVal  = $this->extractScoreValue( $inputData, 'symbol_search' );
 
-        $fsiqCl = AssessmentScorer::classifyStandardScore( $fsiqVal );
-        $vciCl  = AssessmentScorer::classifyStandardScore( $vciVal );
-        $vsiCl  = AssessmentScorer::classifyStandardScore( $vsiVal );
-        $friCl  = AssessmentScorer::classifyStandardScore( $friVal );
-        $wmiCl  = AssessmentScorer::classifyStandardScore( $wmiVal );
-        $psiCl  = AssessmentScorer::classifyStandardScore( $psiVal );
+        $wiscClassify = static function ( $val ): array {
+            $cl = AssessmentScorer::classifyStandardScore( $val );
+            if ( 'Extremely Low' === ( $cl['range'] ?? '' ) ) {
+                $cl['range']     = 'Significantly Below Average';
+                $cl['raw_range'] = 'significantly below average';
+            }
+            if ( isset( $cl['percentile'] ) && str_starts_with( (string) $cl['percentile'], '<0.' ) ) {
+                $cl['percentile'] = '<1';
+            }
+            return $cl;
+        };
+
+        $fsiqCl = $wiscClassify( $fsiqVal );
+        $vciCl  = $wiscClassify( $vciVal );
+        $vsiCl  = $wiscClassify( $vsiVal );
+        $friCl  = $wiscClassify( $friVal );
+        $wmiCl  = $wiscClassify( $wmiVal );
+        $psiCl  = $wiscClassify( $psiVal );
 
         $simCl = AssessmentScorer::classifyScaledScore( $simVal );
         $vocCl = AssessmentScorer::classifyScaledScore( $vocVal );
@@ -550,8 +562,12 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
 
         // Paragraph 2: Verbal Comprehension (Gc)
         $vciScore  = (float) ( $vciCl['score'] ?? 100 );
-        $vciImpact = $getImpactPhrase( $vciCl, $his_her );
-        $vciRec    = ( $vciScore < 90 ) ? " {$name} may benefit from continued exposure to language-rich environments, explicit vocabulary instruction, and opportunities to practice verbal expression." : '';
+        $vciImpact = ( $vciScore >= 90 )
+            ? "which suggests that these skills facilitate {$his_her} learning and performance."
+            : ( ( $vciScore >= 80 )
+                ? "which suggests that these skills may occasionally pose vulnerabilities for {$his_her} learning and performance."
+                : "which suggests that these skills inhibit {$his_her} learning and performance." );
+        $vciRec    = ( $vciScore < 90 ) ? " {$name} may benefit from increased exposure to environments rich in language that would provide new and varying experiences." : '';
         $p2 = "<p class=''>Verbal Comprehension (Gc): Verbal comprehension refers to an individual's knowledge base (or general fund of information) that has built up over time, beginning in infancy. It is like your own personal library of everything you know. Verbal Comprehension involves knowledge of one's culture (e.g., who is the President of the United States?) as well as verbal- or language-based knowledge that has been developed during general life experiences and formal schooling (e.g., understanding words and their meaning, understanding street signs, acquiring developmentally appropriate knowledge of current events and history). Having well developed Verbal Comprehension skills means that one understands and uses language well, has an average or better vocabulary, has good listening skills, and is able to use language well via verbal expression. For the Similarities subtest, two words were read to {$name} and {$he_she} was asked to describe how they were similar (SS= {$simCl['score']}). Additionally, on the Vocabulary subtest {$name} was asked to either name depicted items shown to {$him_her} or define words that were orally presented (SS= {$vocCl['score']}). {$possName} overall performance on the measures of Verbal Comprehension fell within the {$vciCl['range']} range (SS= {$vciCl['score']}; PR= {$vciCl['percentile']}), {$vciImpact}{$vciRec}</p>";
 
         // Paragraph 3: Visual Processing (Gv)
@@ -561,7 +577,7 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
 
         // Paragraph 4: Fluid Reasoning (Gf)
         $friScore = (float) ( $friCl['score'] ?? 100 );
-        $friSent = ( $friScore >= 90 ) ? "His performance on the Fluid Reasoning tasks suggests that these skills facilitate {$his_her} learning and performance." : "His performance on the Fluid Reasoning tasks suggests that novel reasoning difficulties may impact complex problem-solving in class. {$name} may benefit from paired oral instruction with demonstrations, visual examples, models, and familiar concrete references.";
+        $friSent = ( $friScore >= 90 ) ? "His performance on the Fluid Reasoning tasks suggests that these skills facilitate {$his_her} learning and performance." : "His performance on the Fluid Reasoning tasks suggests that these skills inhibit {$his_her} learning and performance. {$name} may benefit from paired oral instruction with demonstrations, visual examples, and models. The use of familiar concrete references when presenting new vocabulary or concepts should be utilized.";
         $p4 = "<p class=''>Fluid Reasoning (Gf): Fluid Reasoning refers to the type of thinking that an individual may use when faced with a relatively new task that cannot be performed automatically (e.g., by relying on previously learned habits or scripts). It includes such tasks as forming and recognizing concepts (e.g., how are a dog, cat, and cow alike?), identifying and perceiving relationships (e.g., sun is to morning as moon is to night), drawing inferences (e.g., after reading a story, answering the question- What will John do next?), and/or reorganizing or transforming information (e.g., selecting one of several pictures to complete a puzzle/pattern). Overall, this ability can be thought of as a problem-solving type of intelligence. Fluid reasoning/problem solving skills are important for reading comprehension (e.g., making inferences from text), math (e.g., figuring out how to set up a math problem by using information provided in a word problem), and writing (e.g., writing a persuasive essay). For the Matrix Reasoning subtest, {$name} viewed an incomplete matrix or series and was asked to select the response option that completed the matrix or series (SS= {$mrCl['score']}). For the Figure Weights subtest, under the constraint of time, {$name} was shown a scale with missing weight(s) and asked to select the response option that would keep the scale balanced (SS= {$fwCl['score']}). {$possName} overall performance on the measures of Fluid Reasoning fell within the {$friCl['range']} range (SS= {$friCl['score']}; PR= {$friCl['percentile']}). {$friSent}</p>";
 
         // Paragraph 5: Working Memory (Gsm)
