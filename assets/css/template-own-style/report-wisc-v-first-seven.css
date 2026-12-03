@@ -3,6 +3,27 @@
  * Uses clickreport-global.css for table, columns, and .cr-copy-footer layout.
  */
 
+/* WISC-V column proportions: Composite/Subtest | Score | (CI) | Percentile | Descriptor */
+#table-container #table-cells thead td:first-child {
+  width: 32%;
+}
+
+#table-container #table-cells thead td:nth-child(2) {
+  width: 20%;
+}
+
+#table-container #table-cells thead td.confidence-interval {
+  width: 16%;
+}
+
+#table-container #table-cells thead td:nth-child(4) {
+  width: 14%;
+}
+
+#table-container #table-cells thead td:last-child {
+  width: 24%;
+}
+
 #content.cr-report .copy-buttons.cr-copy-footer a.copy-btn {
   flex: 0 0 145px;
   max-width: 155px;

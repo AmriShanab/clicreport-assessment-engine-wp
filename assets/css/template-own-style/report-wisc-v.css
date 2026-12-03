@@ -11,3 +11,24 @@ table p,
 table tr td {
   background: transparent !important;
 }
+
+/* WISC-V column proportions: Composite/Subtest | Score | (CI) | Percentile | Descriptor */
+#table-container #table-cells thead td:first-child {
+  width: 32%;
+}
+
+#table-container #table-cells thead td:nth-child(2) {
+  width: 20%;
+}
+
+#table-container #table-cells thead td.confidence-interval {
+  width: 16%;
+}
+
+#table-container #table-cells thead td:nth-child(4) {
+  width: 14%;
+}
+
+#table-container #table-cells thead td:last-child {
+  width: 24%;
+}
