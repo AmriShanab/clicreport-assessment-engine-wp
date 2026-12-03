@@ -128,6 +128,10 @@ final class DatabaseReportEngine
             $response['bell_curve'] = $processed['bell_curve'];
         }
 
+        if (! empty($processed['bell_curve_html'])) {
+            $response['bell_curve_html'] = $processed['bell_curve_html'];
+        }
+
         return $response;
     }
 }
