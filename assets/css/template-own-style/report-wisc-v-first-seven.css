@@ -1,38 +1,16 @@
 /**
  * Custom Template Styles: WISC-V First Seven (report-wisc-v-first-seven)
- * Keeps clickreport-global.css layout intact and aligns the 3 copy images in one row.
+ * Uses clickreport-global.css for table, columns, and .cr-copy-footer layout.
  */
 
-.cr-report .copy-buttons {
-	display: flex !important;
-	flex-wrap: nowrap !important;
-	justify-content: center;
-	align-items: center;
-	gap: 12px;
-	width: 100%;
+#content.cr-report .copy-buttons.cr-copy-footer a.copy-btn {
+  flex: 0 0 145px;
+  max-width: 155px;
 }
 
-.cr-report .copy-buttons .copy-btn {
-	flex: 0 1 130px;
-	max-width: 130px;
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.cr-report .copy-buttons .copy-btn img {
-	width: 100%;
-	height: auto;
-	display: block;
-}
-
-@media (max-width: 768px) {
-	.cr-report .copy-buttons {
-		gap: 8px;
-	}
-
-	.cr-report .copy-buttons .copy-btn {
-		flex: 1 1 0;
-		max-width: 110px;
-	}
+@media (max-width: 600px) {
+  #content.cr-report .copy-buttons.cr-copy-footer a.copy-btn {
+    flex: 0 1 calc((100% - 16px) / 3);
+    max-width: 120px;
+  }
 }

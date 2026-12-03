@@ -1,35 +1,15 @@
-/* ===== WISC-V: template-only styles (everything shared lives in clickreport-global.css) ===== */
+/* ===== WISC-V: template-only styles (table & layout live in clickreport-global.css) ===== */
 
-/* --- Overrides of global values (inline wins; keep unless you test without them) --- */
 .grey,
 .grey input,
 .grey td {
   background: #cfcfcf !important;
 }
 
-td:first-child {
-  width: 195px;
-}
-
-td:last-child {
-  width: 190px;
-}
-
-/* Only the declaration that global does not already have */
-table tr td span {
-  background: transparent !important;
-}
-
-table p {
-  background: transparent !important;
-}
-
+table tr td span,
+table p,
 table tr td {
   background: transparent !important;
-}
-
-.table-container {
-  border: 3px solid #000000;
 }
 
 /* --- Bell curve (not in global) --- */
