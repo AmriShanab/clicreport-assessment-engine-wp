@@ -1625,21 +1625,33 @@ tr td.w-170 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   float: none !important;
   margin: 0;
-  min-width: 130px;
+  min-width: 140px;
   height: 36px;
-  padding: 0 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: var(--cr-radius-sm);
-  background: #ffffff;
-  color: #132a46;
-  font: 700 13px/1 var(--cr-font);
+  padding: 0 16px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font: 600 13px/1 var(--cr-font);
+  letter-spacing: 0.01em;
   cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease, box-shadow 0.18s ease;
 }
 
 #content.cr-report .copy-bell-curve:hover {
-  background: #e2e8f0;
+  background: #ffffff;
+  color: #132a46;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+#content.cr-report .copy-bell-curve::before {
+  content: "⧉";
+  font-size: 14px;
+  line-height: 1;
 }
 
 #content.cr-report .copying-bell-curve,
