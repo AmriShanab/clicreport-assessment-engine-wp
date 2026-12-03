@@ -77,6 +77,7 @@ final class DatabaseReportEngine
             unset($scale);
         }
 
+        $data      = PayloadNormalizer::normalize($data);
         $processor = ArchetypeFactory::create($archetype);
         $processed = $processor->process($template, $sections, $scales, $data, $this->narrativeRepo);
 
@@ -84,7 +85,7 @@ final class DatabaseReportEngine
         $sanitizedHtml = ReportGrammar::cleanNarrative($sanitizedHtml);
 
         $allowPartial = ! empty($data['allow_partial']) && ('1' === $data['allow_partial'] || 1 === $data['allow_partial'] || 'true' === $data['allow_partial'] || true === $data['allow_partial']);
-        if (! $allowPartial && preg_match('/\b(N\/A|NA)\b/i', $sanitizedHtml)) {
+        if (! $allowPartial && preg_match('/\bN\/A\b/i', $sanitizedHtml)) {
             throw new \InvalidArgumentException(
                 'Incomplete assessment data: One or more required scores are missing. Please enter all scores before generating the narrative.'
             );

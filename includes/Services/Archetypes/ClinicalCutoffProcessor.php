@@ -101,6 +101,33 @@ final class ClinicalCutoffProcessor implements ArchetypeProcessorInterface {
             $narrativeHtml .= $para;
         }
 
+        if ( empty( $scales ) ) {
+            $dynamicScores = $inputData['scores'] ?? [];
+            if ( empty( $dynamicScores ) ) {
+                foreach ( $inputData as $k => $v ) {
+                    if ( is_numeric( $v ) && ! in_array( (string) $k, [ 'active_raters', 'user_id', 'nonce', 'timestamp', 'allow_partial' ], true ) ) {
+                        $dynamicScores[ (string) $k ] = (float) $v;
+                    }
+                }
+            }
+            foreach ( $dynamicScores as $key => $rawVal ) {
+                $scored                       = AssessmentScorer::classifyClinicalCutoff( $rawVal, 10.0 );
+                $title                        = ucwords( str_replace( [ '_', '-' ], ' ', sanitize_text_field( (string) $key ) ) );
+                $scoresEvaluated[ $key ]      = array_merge( [ 'title' => $title ], $scored );
+                if ( $scored['is_elevated'] ) {
+                    $indicativeDomains[] = $title;
+                } else {
+                    $nonIndicativeDomains[] = $title;
+                }
+                $safeKey        = esc_attr( sanitize_key( (string) $key ) );
+                $titleEsc       = esc_html( $title );
+                $nameEsc        = esc_html( $context['examinee_name'] );
+                $compWord       = esc_html( (string) $scored['comparison_word'] );
+                $indText        = esc_html( (string) $scored['indicative_text'] );
+                $narrativeHtml .= "<p class='{$safeKey}_p'><strong>{$titleEsc}:</strong> {$nameEsc} received a score of {$scored['score']} (clinical cutoff = {$scored['cutoff']}), which is <strong>{$compWord}</strong> the diagnostic cutoff and is <strong>{$indText}</strong> of clinically significant symptomatology in this domain.</p>";
+            }
+        }
+
         if ( ! empty( $inputData['endorsed_items'] ) && is_array( $inputData['endorsed_items'] ) ) {
             $itemsHtml = "<ul class='scq-endorsed-items'>";
             foreach ( $inputData['endorsed_items'] as $itemText ) {

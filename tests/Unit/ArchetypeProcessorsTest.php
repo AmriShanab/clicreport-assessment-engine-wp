@@ -249,5 +249,200 @@ final class ArchetypeProcessorsTest {
                 CraeAssert::true( 0 === preg_match( '/\b(N\/A|NA)\b/i', $res['narrative_html'] ), 'BASC-3 combo (' . implode( ',', $roles ) . ') has no N/A' );
             }
         }
+
+        // Batch 1 (Wechsler Cognitive): WAIS-IV / WAIS-V / WPPSI-IV / WISC-V Ancillary
+        $dualProc = ArchetypeFactory::create( 'dual_standard_scaled' );
+        foreach ( [ 'report-wisc-v-ancillary', 'report-wais-iv', 'wais5', 'report-wppsi-iv', 'report-wppsi-iv-2', 'report-wippsi-iv' ] as $wechslerSlug ) {
+            $tpl = $templateRepo->findBySlug( $wechslerSlug );
+            if ( ! empty( $tpl ) ) {
+                $out = $dualProc->process( $tpl, [], [], [
+                    'first_name'    => 'Alex',
+                    'gender'        => 'male',
+                    'full_scale_iq' => 65,
+                    'similarities'  => 10,
+                ], $narrativeRepo );
+                CraeAssert::contains( 'Full Scale IQ', $out['narrative_html'], $wechslerSlug . ' formats Full Scale IQ' );
+                CraeAssert::contains( 'Significantly Below Average', $out['narrative_html'], $wechslerSlug . ' uses Wechsler <70 classification' );
+                CraeAssert::contains( 'Scaled Score of 10', $out['narrative_html'], $wechslerSlug . ' classifies subtest 1-19 as Scaled Score' );
+            }
+        }
+
+        // Batch 2 (BASC-3 Remaining): Adaptive reversed T-scores & multi-rater agreement
+        $tProc = ArchetypeFactory::create( 't_score' );
+        foreach ( [ 'report-basc-3-adaptive', 'report-basc-3-combo-table', 'basc4', 'report-basc-3-graphs' ] as $bascSlug ) {
+            $tpl = $templateRepo->findBySlug( $bascSlug );
+            if ( ! empty( $tpl ) ) {
+                $out = $tProc->process( $tpl, [], [], [
+                    'first_name'    => 'Alex',
+                    'gender'        => 'male',
+                    '0'             => 'Two-row',
+                    'informant_one' => 'Mom',
+                    'informant_two' => 'Dad',
+                    'adaptive_1'    => 28,
+                    'adaptive_2'    => 50,
+                ], $narrativeRepo );
+                CraeAssert::same( 'Clinically Significant', $out['scores_evaluated']['adaptive']['raters'][1]['range'], $bascSlug . ' classifies adaptive T=28 as Clinically Significant' );
+                CraeAssert::contains( 'Mom', $out['narrative_html'], $bascSlug . ' includes Rater 1' );
+                CraeAssert::contains( 'Dad', $out['narrative_html'], $bascSlug . ' includes Rater 2' );
+            }
+        }
+
+        // Batch 3 (Behavioral / Emotional Rating): ASRS, Conners, SRS-2, MASC-2, CDI-2, EDDT, SPM, MMPI-2, TrailsX
+        foreach ( [ 'report-asrs', 'report-asrs-2-5', 'report-conners-3', 'report-conners-4-new', 'report-srs-2', 'report-masc-2', 'report-cdi-2', 'report-eddt', 'report-spm', 'mmpi2', 'report-trailsx' ] as $behSlug ) {
+            $tpl = $templateRepo->findBySlug( $behSlug );
+            if ( ! empty( $tpl ) ) {
+                $scales = $scaleRepo->getByTemplate( (int) $tpl['id'] );
+                $bInput = [
+                    'first_name'    => 'Alex',
+                    'gender'        => 'male',
+                    '0'             => 'Two-row',
+                    'informant_one' => 'Mom',
+                    'informant_two' => 'Dad',
+                    'total_score_1' => 68,
+                    'total_score_2' => 52,
+                ];
+                foreach ( $scales as $sc ) {
+                    $bInput[ $sc['scale_key'] . '_1' ] = 68;
+                    $bInput[ $sc['scale_key'] . '_2' ] = 52;
+                }
+                $out = $tProc->process( $tpl, [], $scales, $bInput, $narrativeRepo );
+                CraeAssert::notEmpty( $out['narrative_html'], $behSlug . ' generates non-empty narrative' );
+                CraeAssert::true( 0 === preg_match( '/\bN\/A\b/i', $out['narrative_html'] ), $behSlug . ' has no N/A' );
+            }
+        }
+
+        // Batch 4 (Adaptive & Developmental): ABAS-3, VABS-3, Bayley-4, DAYC-2, DP-3, DP-4
+        foreach ( [ 'report-abas-3', 'report-vabs-3-over-3', 'report-vabs-3-under-3', 'report-vineland3-domain-only', 'bayley4', 'report-dayc-2', 'report-dp-3', 'report-dp-4' ] as $adpSlug ) {
+            $tpl = $templateRepo->findBySlug( $adpSlug );
+            if ( ! empty( $tpl ) ) {
+                $scales = $scaleRepo->getByTemplate( (int) $tpl['id'] );
+                $aInput = [
+                    'first_name'                 => 'Alex',
+                    'gender'                     => 'male',
+                    'general_adaptive_composite' => 75,
+                    'receptive'                  => 15,
+                ];
+                foreach ( $scales as $sc ) {
+                    $aInput[ $sc['scale_key'] ] = in_array( $sc['scale_type'], [ 'scaled_score', 'v_scale' ], true ) ? 10 : 75;
+                }
+                $out = $dualProc->process( $tpl, [], $scales, $aInput, $narrativeRepo );
+                CraeAssert::notEmpty( $out['narrative_html'], $adpSlug . ' generates non-empty narrative' );
+                CraeAssert::true( 0 === preg_match( '/\bN\/A\b/i', $out['narrative_html'] ), $adpSlug . ' has no N/A' );
+            }
+        }
+
+        // Batch 5 (Woodcock-Johnson WJ-IV / WJ-V / ECAD): Standard Score clusters & subtests
+        foreach ( [ 'report-wj-iv', 'report-wj-cog', 'report-wj-achievement-4th-edition', 'report-wj-extended-battery', 'report-wj-cross-domain-cluster', 'report-wj-ecad-cog', 'report-wj-ecad-ach', 'report-wjiv-ol', 'wjfirst7', 'wjfive cognitie', 'wjfive_ach', 'wjfive_giatemplate' ] as $wjSlug ) {
+            $tpl = $templateRepo->findBySlug( $wjSlug );
+            if ( ! empty( $tpl ) ) {
+                $out = $dualProc->process( $tpl, [], [], [
+                    'first_name'                   => 'Alex',
+                    'gender'                       => 'male',
+                    'general_intellectual_ability' => 82,
+                    'comprehension_knowledge'      => 75,
+                    'fluid_reasoning'              => 105,
+                ], $narrativeRepo );
+                CraeAssert::notEmpty( $out['narrative_html'], $wjSlug . ' generates non-empty narrative' );
+                CraeAssert::true( 0 === preg_match( '/\bN\/A\b/i', $out['narrative_html'] ), $wjSlug . ' has no N/A' );
+            }
+        }
+
+        // Batch 6 (Academic Achievement & Reading): WIAT, KTEA, WRAT, Feifer, GORT, CTOPP, TOD-S
+        foreach ( [ 'report-wiat-3', 'report-wiat-4', 'report-wiat-4-supplemental-battery', 'report-ktea-3', 'report-ktea-3-cross-domains', 'report-wrat-5', 'feifer_assement', 'report-feifer-assessment', 'report-gort-5', 'report-ctopp-2-ages-4-6', 'report-ctopp-2-ages-7-24', 'tod_s' ] as $achSlug ) {
+            $tpl = $templateRepo->findBySlug( $achSlug );
+            if ( ! empty( $tpl ) ) {
+                $scales = $scaleRepo->getByTemplate( (int) $tpl['id'] );
+                $achIn  = [
+                    'first_name'             => 'Alex',
+                    'gender'                 => 'male',
+                    'total_achievement'      => 78,
+                    'reading_comprehension'  => 84,
+                    'oral_reading_index'     => 80,
+                    'phonological_awareness' => 76,
+                ];
+                foreach ( $scales as $sc ) {
+                    $achIn[ $sc['scale_key'] ] = ( 'scaled_score' === $sc['scale_type'] ) ? 7 : 78;
+                }
+                $out = $dualProc->process( $tpl, [], $scales, $achIn, $narrativeRepo );
+                CraeAssert::notEmpty( $out['narrative_html'], $achSlug . ' generates non-empty narrative' );
+                CraeAssert::true( 0 === preg_match( '/\bN\/A\b/i', $out['narrative_html'] ), $achSlug . ' has no N/A' );
+            }
+        }
+
+        // Batch 7 (Speech, Language & Motor): CASL-2, PPVT-5, TAPS-4, BOT-2, PDMS-2, WRAVMA, TVPS-4
+        foreach ( [ 'report-casl-2', 'report-casl-2-new', 'ppvt-speech', 'report-taps-4', 'report-bot-2', 'report-pdms-2', 'report-wravma', 'tvps' ] as $slSlug ) {
+            $tpl = $templateRepo->findBySlug( $slSlug );
+            if ( ! empty( $tpl ) ) {
+                $out = $dualProc->process( $tpl, [], [], [
+                    'first_name'               => 'Alex',
+                    'gender'                   => 'male',
+                    'general_language_ability' => 76,
+                    'total_motor_composite'    => 80,
+                ], $narrativeRepo );
+                CraeAssert::notEmpty( $out['narrative_html'], $slSlug . ' generates non-empty narrative' );
+                CraeAssert::true( 0 === preg_match( '/\bN\/A\b/i', $out['narrative_html'] ), $slSlug . ' has no N/A' );
+            }
+        }
+
+        // Batch 8 (Cognitive, Memory & Executive): CAS-2, CEFI, DAS-II, KABC-II, RIAS-2, SB-5, TOMAL-2, WRAML-3, XBASS, GARS-3, SAED-3, CHAMP, CTONI-2
+        foreach ( [ 'report-cas-2', 'report-cefi', 'report-das-ii', 'report-kabc-ii-nu', 'report-rias-2', 'report-sb-5', 'report-tomal-2', 'report-wraml-3', 'report-xbass', 'report-gars-3', 'report-saed-2', 'report-champ', 'report-ctoni-2' ] as $cogSlug ) {
+            $tpl = $templateRepo->findBySlug( $cogSlug );
+            if ( ! empty( $tpl ) ) {
+                $scales = $scaleRepo->getByTemplate( (int) $tpl['id'] );
+                $cIn    = [
+                    'first_name'    => 'Alex',
+                    'gender'        => 'male',
+                    'full_scale'    => 78,
+                    'subtest_score' => 7,
+                ];
+                foreach ( $scales as $sc ) {
+                    $cIn[ $sc['scale_key'] ] = ( 'scaled_score' === $sc['scale_type'] ) ? 7 : 78;
+                }
+                $out = $dualProc->process( $tpl, [], $scales, $cIn, $narrativeRepo );
+                CraeAssert::notEmpty( $out['narrative_html'], $cogSlug . ' generates non-empty narrative' );
+                CraeAssert::true( 0 === preg_match( '/\bN\/A\b/i', $out['narrative_html'] ), $cogSlug . ' has no N/A' );
+            }
+        }
+
+        // Batch 9 (Clinical Cutoffs): ADI-R, MOD-1, MOD-2, MOD-3, SCQ, Vanderbilt-2
+        $cutProc = ArchetypeFactory::create( 'clinical_cutoff' );
+        foreach ( [ 'adir', 'report-mod-1', 'report-mod-2', 'report-mod-3', 'report-scq', 'report-vanderbilt-2' ] as $cutSlug ) {
+            $tpl = $templateRepo->findBySlug( $cutSlug );
+            if ( ! empty( $tpl ) ) {
+                $scales = $scaleRepo->getByTemplate( (int) $tpl['id'] );
+                $cutIn  = [
+                    'first_name'  => 'Alex',
+                    'gender'      => 'male',
+                    'total_score' => 18,
+                ];
+                foreach ( $scales as $sc ) {
+                    $cutIn[ $sc['scale_key'] ] = 18;
+                }
+                $out = $cutProc->process( $tpl, [], $scales, $cutIn, $narrativeRepo );
+                CraeAssert::contains( 'Diagnostic Impression:', $out['narrative_html'], $cutSlug . ' evaluates cutoff & builds Diagnostic Impression' );
+                CraeAssert::true( 0 === preg_match( '/\bN\/A\b/i', $out['narrative_html'] ), $cutSlug . ' has no N/A' );
+            }
+        }
+
+        // Batch 10 (Qualitative Matrices & Eligibility): Kennedy Axis V, Dunn-Rankin, Eligibility, EBR, FBA, etc.
+        $qualProc = ArchetypeFactory::create( 'qualitative_matrix' );
+        foreach ( [ 'eligibility template', 'eligibilityohi', 'eligibilitysld', 'eligibilityspeech2', 'report-afrt', 'report-dunn-rankin', 'report-ebr-behaviour', 'report-fba-tool', 'report-kennedy-axis-v-tool', 'report-progress-monitoring', 'report-social-dev', 'report-strengths-vulnerabilities', 'report-test-observation', 'summary', 'teacherinterview' ] as $qSlug ) {
+            $tpl = $templateRepo->findBySlug( $qSlug );
+            if ( ! empty( $tpl ) ) {
+                $scales = $scaleRepo->getByTemplate( (int) $tpl['id'] );
+                $qIn    = [
+                    'first_name' => 'Alex',
+                    'gender'     => 'male',
+                    'scores'     => [ 'psychological' => 75, 'social' => 80 ],
+                    'selections' => [ 'criterion_1' => 'met' ],
+                ];
+                foreach ( $scales as $sc ) {
+                    $qIn[ $sc['scale_key'] ] = 3;
+                }
+                $out = $qualProc->process( $tpl, [], $scales, $qIn, $narrativeRepo );
+                CraeAssert::notEmpty( $out['narrative_html'], $qSlug . ' generates non-empty narrative' );
+                CraeAssert::true( 0 === preg_match( '/\bN\/A\b/i', $out['narrative_html'] ), $qSlug . ' has no N/A' );
+            }
+        }
     }
 }

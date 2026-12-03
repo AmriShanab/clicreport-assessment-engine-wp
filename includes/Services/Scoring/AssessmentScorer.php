@@ -271,7 +271,7 @@ class AssessmentScorer {
      * @param float $interventionThreshold Default 85.0 (1 SD below mean)
      * @return array
      */
-    public static function classifyStandardScore($score, float $interventionThreshold = 85.0): array {
+    public static function classifyStandardScore($score, float $interventionThreshold = 85.0, string $profile = 'default'): array {
         if ($score === null || $score === '' || !is_numeric($score)) {
             return self::emptyResult();
         }
@@ -279,8 +279,12 @@ class AssessmentScorer {
         $numScore = (int)round((float)$score);
         $percentile = self::getStandardScorePercentile($numScore);
 
+        if ('wechsler' === $profile && str_starts_with((string)$percentile, '<0.')) {
+            $percentile = '<1';
+        }
+
         if ($numScore < 70) {
-            $range = 'Extremely Low';
+            $range = ('wechsler' === $profile) ? 'Significantly Below Average' : 'Extremely Low';
             $color = '#e06c6c';
             $stars = '**';
         } elseif ($numScore <= 79) {

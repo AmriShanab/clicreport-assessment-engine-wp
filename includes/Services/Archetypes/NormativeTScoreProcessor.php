@@ -214,31 +214,61 @@ final class NormativeTScoreProcessor implements ArchetypeProcessorInterface {
         }
 
         if ( empty( $scales ) ) {
-            $scoreInputs = [];
+            $adaptivePattern = '/^(adaptive|adaptability|social_skills|leadership|daily_living|activities_of_daily_living|functional_communication|study_skills|resiliency|self_esteem|self_reliance|interpersonal_relations|relations_with_parents|emotional_self_control)/i';
+            $groupedInputs   = [];
+
             if ( ! empty( $inputData['scores'] ) && is_array( $inputData['scores'] ) ) {
-                $scoreInputs = $inputData['scores'];
+                foreach ( $inputData['scores'] as $k => $v ) {
+                    if ( is_numeric( $v ) ) {
+                        $groupedInputs[ (string) $k ][1] = (float) $v;
+                    }
+                }
             } else {
                 foreach ( $inputData as $k => $v ) {
-                    if ( is_numeric( $v ) && ! in_array( $k, [ 'active_raters', 'user_id', 'nonce', 'timestamp' ], true ) ) {
-                        $cleanKey = preg_replace( '/_[0-9]+$/', '', $k );
-                        $scoreInputs[ $cleanKey ] = (float) $v;
+                    if ( is_numeric( $v ) && ! in_array( (string) $k, [ 'active_raters', 'user_id', 'nonce', 'timestamp', 'allow_partial', '0', '1', '2', '3', '4' ], true ) ) {
+                        $rIdx = 1;
+                        if ( preg_match( '/_([1-5])$/', (string) $k, $m ) ) {
+                            $rIdx = (int) $m[1];
+                        }
+                        $cleanKey = preg_replace( '/_[0-9]+$/', '', (string) $k );
+                        $groupedInputs[ $cleanKey ][ $rIdx ] = (float) $v;
                     }
                 }
             }
 
-            if ( ! empty( $scoreInputs ) ) {
+            if ( ! empty( $groupedInputs ) ) {
                 if ( ! empty( $templateRow['intro_narrative'] ) ) {
                     $narrativeHtml .= "<p class='Social-body_n'>" . NarrativeInterpolator::render( $templateRow['intro_narrative'], $context ) . '</p>';
                 }
-                foreach ( $scoreInputs as $key => $val ) {
-                    $scored = AssessmentScorer::classifyTScoreByProfile( $val, 'clinical', $tScoreProfile );
-                    if ( null === $scored['score'] ) {
+                foreach ( $groupedInputs as $key => $raterVals ) {
+                    $scaleType   = preg_match( $adaptivePattern, (string) $key ) ? 'adaptive' : 'clinical';
+                    $raterScores = [];
+                    $firstValid  = null;
+                    for ( $r = 1; $r <= max( 3, $activeRatersCount ); $r++ ) {
+                        $val               = $raterVals[ $r ] ?? null;
+                        $raterScores[ $r ] = AssessmentScorer::classifyTScoreByProfile( $val, $scaleType, $tScoreProfile );
+                        if ( null === $firstValid && null !== $raterScores[ $r ]['score'] ) {
+                            $firstValid = $r;
+                        }
+                    }
+                    if ( null === $firstValid ) {
                         continue;
                     }
-                    $title                     = ucwords( str_replace( [ '_', '-' ], ' ', sanitize_text_field( (string) $key ) ) );
-                    $scoresEvaluated[ $key ]   = array_merge( [ 'title' => $title, 'profile' => $tScoreProfile ], $scored );
-                    $keyAttr                   = esc_attr( sanitize_key( (string) $key ) );
-                    $narrativeHtml            .= "<p class='{$keyAttr}_p'><strong>" . esc_html( $title ) . ':</strong> ' . esc_html( $context['examinee_name'] ) . " earned a T-score of {$scored['score']} ({$scored['percentile_ordinal']} percentile), which falls within the <strong>" . esc_html( $scored['range'] ) . '</strong> range.</p>';
+                    $title                    = ucwords( str_replace( [ '_', '-' ], ' ', sanitize_text_field( (string) $key ) ) );
+                    $scoresEvaluated[ $key ]  = [
+                        'title'      => $title,
+                        'scale_type' => $scaleType,
+                        'profile'    => $tScoreProfile,
+                        'raters'     => $raterScores,
+                    ];
+                    $primary                  = $raterScores[ $firstValid ];
+                    $keyAttr                  = esc_attr( sanitize_key( (string) $key ) );
+                    if ( $activeRatersCount >= 2 && isset( $raterScores[2]['score'] ) ) {
+                        $agreement      = InformantManager::buildMultiRaterAgreement( $raterScores, $informants, $activeRatersCount );
+                        $narrativeHtml .= "<p class='{$keyAttr}_p'><strong>" . esc_html( $title ) . ':</strong> ' . esc_html( $context['possessive_name'] ) . ' ' . esc_html( $title ) . " was rated within the <strong>" . esc_html( $primary['range'] ) . "</strong> range {$agreement}</p>";
+                    } else {
+                        $narrativeHtml .= "<p class='{$keyAttr}_p'><strong>" . esc_html( $title ) . ':</strong> ' . esc_html( $context['examinee_name'] ) . " earned a T-score of {$primary['score']} ({$primary['percentile_ordinal']} percentile), which falls within the <strong>" . esc_html( $primary['range'] ) . '</strong> range.</p>';
+                    }
                 }
             }
         }

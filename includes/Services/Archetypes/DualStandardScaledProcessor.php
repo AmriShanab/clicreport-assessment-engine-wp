@@ -74,9 +74,10 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
         $scoresEvaluated = [];
         $weakComposites  = [];
 
-        $slug          = (string) ($templateRow['template_slug'] ?? '');
-        $config        = ! empty($templateRow['config_json']) ? (json_decode((string) $templateRow['config_json'], true) ?: []) : [];
-        $bellCurveSvc  = new BellCurveService();
+        $slug           = (string) ($templateRow['template_slug'] ?? '');
+        $config         = ! empty($templateRow['config_json']) ? (json_decode((string) $templateRow['config_json'], true) ?: []) : [];
+        $standardProfile = (string) ($config['standard_profile'] ?? (preg_match('/wisc|wais|wppsi|wippsi/i', $slug) ? 'wechsler' : 'default'));
+        $bellCurveSvc   = new BellCurveService();
         $hasBellCurve  = $bellCurveSvc->isSupported($slug, 'dual_standard_scaled', $config);
 
         if ( in_array( $slug, [ 'report-wisc-v', 'report-wisc-v-first-seven', 'report-wisc-v-first-seven-psivey-test' ], true ) ) {
@@ -263,11 +264,30 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
                 }
             }
             foreach ($dynamicScores as $key => $val) {
-                $scored = AssessmentScorer::classifyStandardScore($val);
+                $numVal = is_numeric($val) ? (float) $val : null;
+                $isVineland = str_contains($slug, 'vabs') || str_contains($slug, 'vineland');
+                $subMax     = $isVineland ? 24 : 19;
+                $isLikelySubtest = (null !== $numVal && $numVal >= 1 && $numVal <= $subMax && ! preg_match('/iq|index|composite|total|gac|fsiq|domain|abc/i', (string) $key));
+                $title = ucwords(str_replace(['_', '-'], ' ', sanitize_text_field((string) $key)));
+                $title = preg_replace('/\b(Iq|Fsiq|Vci|Vsi|Fri|Wmi|Psi|Gac)\b/i', strtoupper('$1'), $title);
+                $title = str_replace(['Iq', 'Fsiq', 'Vci', 'Vsi', 'Fri', 'Wmi', 'Psi', 'Gac'], ['IQ', 'FSIQ', 'VCI', 'VSI', 'FRI', 'WMI', 'PSI', 'GAC'], $title);
+
+                if ($isLikelySubtest) {
+                    $sScored = $isVineland ? AssessmentScorer::classifyVScaleScore($val) : AssessmentScorer::classifyScaledScore($val);
+                    $subLabel = $isVineland ? 'V-Scale Score' : 'Scaled Score';
+                    if (null === $sScored['score']) {
+                        continue;
+                    }
+                    $scoresEvaluated['subtests'][$key] = array_merge(['title' => $title], $sScored);
+                    $sKeyAttr                          = esc_attr(sanitize_key((string) $key));
+                    $narrativeHtml                    .= "<p class='{$sKeyAttr}_sub_p'><em>" . esc_html($title) . ':</em> ' . esc_html($context['examinee_name']) . " achieved a {$subLabel} of {$sScored['score']} ({$sScored['percentile_ordinal']} percentile, <strong>" . esc_html($sScored['range']) . '</strong>).</p>';
+                    continue;
+                }
+
+                $scored = AssessmentScorer::classifyStandardScore($val, 85.0, $standardProfile);
                 if (null === $scored['score']) {
                     continue;
                 }
-                $title = ucwords(str_replace(['_', '-'], ' ', sanitize_text_field((string) $key)));
                 if ($hasBellCurve && null !== $scored['score']) {
                     $metric = $bellCurveSvc->computeMetrics(
                         $scored['score'],
@@ -504,24 +524,12 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
         $cdVal  = $this->extractScoreValue( $inputData, 'coding' );
         $ssVal  = $this->extractScoreValue( $inputData, 'symbol_search' );
 
-        $wiscClassify = static function ( $val ): array {
-            $cl = AssessmentScorer::classifyStandardScore( $val );
-            if ( 'Extremely Low' === ( $cl['range'] ?? '' ) ) {
-                $cl['range']     = 'Significantly Below Average';
-                $cl['raw_range'] = 'significantly below average';
-            }
-            if ( isset( $cl['percentile'] ) && str_starts_with( (string) $cl['percentile'], '<0.' ) ) {
-                $cl['percentile'] = '<1';
-            }
-            return $cl;
-        };
-
-        $fsiqCl = $wiscClassify( $fsiqVal );
-        $vciCl  = $wiscClassify( $vciVal );
-        $vsiCl  = $wiscClassify( $vsiVal );
-        $friCl  = $wiscClassify( $friVal );
-        $wmiCl  = $wiscClassify( $wmiVal );
-        $psiCl  = $wiscClassify( $psiVal );
+        $fsiqCl = AssessmentScorer::classifyStandardScore( $fsiqVal, 85.0, 'wechsler' );
+        $vciCl  = AssessmentScorer::classifyStandardScore( $vciVal, 85.0, 'wechsler' );
+        $vsiCl  = AssessmentScorer::classifyStandardScore( $vsiVal, 85.0, 'wechsler' );
+        $friCl  = AssessmentScorer::classifyStandardScore( $friVal, 85.0, 'wechsler' );
+        $wmiCl  = AssessmentScorer::classifyStandardScore( $wmiVal, 85.0, 'wechsler' );
+        $psiCl  = AssessmentScorer::classifyStandardScore( $psiVal, 85.0, 'wechsler' );
 
         $simCl = AssessmentScorer::classifyScaledScore( $simVal );
         $vocCl = AssessmentScorer::classifyScaledScore( $vocVal );
