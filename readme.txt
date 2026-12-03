@@ -4,7 +4,7 @@ Tags: assessment, psychology, clinical reports, scoring, shortcode
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: Proprietary
 License URI: https://clicreport.com
 
@@ -34,6 +34,10 @@ ClicReport Assessment & Clinical Narrative Engine moves psychometric scoring, mu
 * `[clicreport_demo]` — Interactive live plugin + code demo showing all 5 archetypes, live JS snippets, and request/response JSON.
 
 == Changelog ==
+
+= 1.1.1 - 2026-12-03 =
+* feat(ci): add automated WP Engine SFTP deployment and GitHub release updates
+
 
 = 1.0.0 =
 * Full WordPress MySQL `$wpdb` schema (`8` tables) and idempotent 201-template catalog seeding.
