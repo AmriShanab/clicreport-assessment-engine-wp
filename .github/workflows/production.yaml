@@ -128,7 +128,7 @@ jobs:
           set sftp:connect-program "ssh -a -x -p ${WPENGINE_SFTP_PORT} -o UserKnownHostsFile=${HOME}/.ssh/known_hosts -o StrictHostKeyChecking=yes"
 
           open -u "${WPENGINE_SFTP_USERNAME},${WPENGINE_SFTP_PASSWORD}" "sftp://${WPENGINE_SFTP_HOST}:${WPENGINE_SFTP_PORT}"
-          mkdir -p "${REMOTE_PATH}"
+          cd "${REMOTE_PATH}"
           mirror --reverse --delete --verbose --parallel=2 "${STAGE_DIR}" "${REMOTE_PATH}"
           bye
           EOF
