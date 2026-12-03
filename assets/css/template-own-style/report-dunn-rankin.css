@@ -1,0 +1,382 @@
+/* Grey input styling */
+.grey input {
+  background: #cfcfcf !important;
+}
+
+/* Table text styling */
+table p,
+table tr td,
+table tr td span {
+  font-family: Arial, Helvetica, sans-serif;
+  background: transparent !important;
+}
+
+/* Graph copy buttons */
+#content.cr-report .copy-buttons1 a.copy-btn1 img,
+#content.cr-report .copy-buttons2 a.copy-btn2 img {
+  max-height: 147px;
+  height: 200px;
+}
+
+/* Bell-curve copy notifications */
+.copying-bell-curve {
+  display: none;
+  position: absolute;
+  right: 12px;
+  background: lightyellow;
+  color: black;
+  padding: 5px 20px;
+  top: -30px;
+  font-weight: bold;
+  border: 2px solid yellow;
+}
+
+.copied-bell-curve {
+  display: none;
+  position: absolute;
+  right: 12px;
+  background: #ceface;
+  color: green;
+  padding: 5px 20px;
+  top: -30px;
+  font-weight: bold;
+  border: 2px solid green;
+}
+
+/* Dunn-Rankin bell curve */
+.bell-curve {
+  margin-top: 40px;
+  position: relative;
+  margin-bottom: 250px;
+}
+
+.bell-curve-titles {
+  position: absolute;
+  left: 0;
+}
+
+.bell-curve-container {
+  margin-left: 24%;
+  width: calc(100% - 24%);
+  display: block;
+  position: relative;
+  min-height: 200px;
+}
+
+.bell-curve-bg {
+  width: 103.36%;
+  position: absolute;
+  top: 0;
+  z-index: 0;
+  margin-top: -2%;
+}
+
+.bar {
+  background: #d9ead5;
+  display: block;
+  height: 1.1vw;
+  max-height: 15px;
+  margin-bottom: 0.35vw;
+  width: calc(50% - 5px);
+  margin-left: 0;
+  z-index: 100;
+  position: relative;
+  top: 23px;
+}
+
+.bar:nth-child(3n) {
+  background: #fff287;
+}
+
+.bar:nth-child(3n + 1) {
+  background: #cfcfcf;
+}
+
+/* Canvas styling */
+canvas {
+  display: none;
+}
+
+#img-out canvas,
+.canvas canvas {
+  display: block !important;
+  max-width: 100%;
+  height: auto;
+  width: 100px;
+}
+
+/* Inline-style replacements */
+.examinee-table h3 {
+  margin-right: -630px;
+}
+
+.examinee-table input,
+.examinee-table select {
+  margin: 0;
+  margin-left: 28px;
+  padding: 10px;
+}
+
+#content.cr-report #myChart {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 360px !important;
+  max-width: none;
+  height: 180px !important;
+  display: block;
+  margin: 0;
+}
+
+#content.cr-report.has-chart #myChart {
+  position: relative;
+  top: auto;
+  left: auto;
+  max-width: 100%;
+  margin: 12px auto 0;
+}
+
+@media (max-width: 480px) {
+  #content.cr-report.has-chart #myChart {
+    width: 280px !important;
+    height: 140px !important;
+  }
+}
+
+.copy-buttons1,
+.copy-buttons2 {
+  text-align: center;
+  justify-content: center;
+}
+
+#content.cr-report .action-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+#content.cr-report .action-buttons .generate-narrative {
+  width: 240px;
+  max-width: 100%;
+  margin: 0;
+}
+
+#content.cr-report .table-copy-buttons {
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0;
+  position: relative;
+}
+
+#content.cr-report .table-copy-buttons .copy-btn {
+  display: block;
+  flex: 0 0 auto;
+}
+
+#content.cr-report .table-copy-buttons .copy-btn img {
+  display: block;
+  width: 138px;
+  height: 175px;
+  max-width: 100%;
+  max-height: none;
+  object-fit: contain;
+  margin: 0;
+  padding: 0;
+}
+
+#content.cr-report .table-copy-buttons .copied-table,
+#content.cr-report .table-copy-buttons .copied-table-picture {
+  display: none;
+}
+
+#content.cr-report .copy-buttons1 img,
+#content.cr-report .copy-buttons2 img {
+  padding: 12px;
+  margin: 9px;
+  text-align: center;
+}
+
+.narrative-title {
+  margin-top: 82px;
+}
+
+#copy-bell-curve {
+  float: right;
+}
+
+/* Dunn-Rankin score-entry and summary tables */
+#content.cr-report .adult,
+#content.cr-report .smalltable {
+  margin-top: 16px;
+  margin-bottom: 16px;
+  width: 100%;
+  table-layout: fixed;
+  background: var(--cr-card);
+  border: 1px solid var(--cr-line);
+  border-radius: var(--cr-radius-lg);
+  border-collapse: separate;
+  border-spacing: 16px 8px;
+  padding: 10px 6px;
+  box-sizing: border-box;
+  font-family: var(--cr-font);
+  color: var(--cr-ink);
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+#content.cr-report .adult th,
+#content.cr-report .adult td,
+#content.cr-report .smalltable th,
+#content.cr-report .smalltable td {
+  padding: 8px;
+  border: 0;
+  border-right: 1px solid var(--cr-line);
+  border-bottom: 1px solid var(--cr-line);
+  vertical-align: middle;
+}
+
+#content.cr-report .adult th:last-child,
+#content.cr-report .adult td:last-child,
+#content.cr-report .smalltable th:last-child,
+#content.cr-report .smalltable td:last-child {
+  border-right: 0;
+}
+
+#content.cr-report .adult tr:last-child td,
+#content.cr-report .smalltable tr:last-child td {
+  border-bottom: 0;
+}
+
+#content.cr-report .adult th,
+#content.cr-report .smalltable th {
+  background: #172a40;
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+}
+
+#content.cr-report .adult th i,
+#content.cr-report .smalltable th i {
+  font-style: normal;
+}
+
+#content.cr-report .adult td,
+#content.cr-report .smalltable td {
+  background: #fff !important;
+}
+
+#content.cr-report .adult td:first-child,
+#content.cr-report .smalltable td:first-child {
+  text-align: left;
+  font-weight: 700;
+}
+
+#content.cr-report .adult th:first-child,
+#content.cr-report .adult td:first-child {
+  width: 32%;
+}
+
+#content.cr-report .adult th:nth-child(2),
+#content.cr-report .adult td:nth-child(2),
+#content.cr-report .adult th:nth-child(3),
+#content.cr-report .adult td:nth-child(3) {
+  width: 34%;
+}
+
+#content.cr-report .smalltable th:first-child,
+#content.cr-report .smalltable td:first-child {
+  width: 65%;
+}
+
+#content.cr-report .smalltable th:nth-child(2),
+#content.cr-report .smalltable td:nth-child(2) {
+  width: 35%;
+}
+
+#content.cr-report .adult td:nth-child(2),
+#content.cr-report .adult td:nth-child(3),
+#content.cr-report .smalltable td:nth-child(2) {
+  text-align: center;
+}
+
+#content.cr-report .adult td:last-child,
+#content.cr-report .smalltable td:last-child {
+  border-right: 0;
+}
+
+#content.cr-report .adult tr:last-child td {
+  background: #e4edf6 !important;
+  font-weight: 700;
+}
+
+#content.cr-report .adult input[type="number"] {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid #c7d4e4;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--cr-ink);
+  font: inherit;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* #content.cr-report .adult th {
+  background: #fff;
+  font-weight: 400;
+}
+
+#content.cr-report .adult td:first-child {
+  text-align: left;
+  font-weight: 700;
+}
+
+#content.cr-report .adult td:nth-child(2),
+#content.cr-report .adult td:nth-child(3),
+#content.cr-report .smalltable td:nth-child(2),
+#content.cr-report .smalltable th:nth-child(2) {
+  text-align: center;
+}
+
+#content.cr-report .adult input[type="number"] {
+  box-sizing: border-box;
+  min-height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #000;
+  padding: 0;
+}
+
+#content.cr-report .canvas-container {
+  max-width: 100%;
+}
+
+#content.cr-report.full-width {
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100vw - 48px);
+  max-width: 1200px;
+  box-sizing: border-box;
+}
+
+#content.cr-report #myChart {
+  width: 360px !important;
+  max-width: 100% !important;
+  height: 180px !important;
+  margin: 12px auto 0;
+}
+
+@media (max-width: 480px) {
+  #content.cr-report #myChart {
+    width: 280px !important;
+    height: 140px !important;
+  }
+} */

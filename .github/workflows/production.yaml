@@ -1,0 +1,150 @@
+name: ClicReport Production CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wpengine-sftp-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, Release & Deploy to WP Engine
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+
+    env:
+      PLUGIN_SLUG: clicreport-assessment-engine
+
+    steps:
+      # 1. Checkout repository
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # 2. Setup PHP and run test suite
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+
+      - name: Run Plugin Tests
+        run: php tests/run.php
+
+      # 3. Setup Python and bump patch version
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Bump Patch Version
+        id: bump
+        run: python scripts/bump-version.py
+
+      # 4. Commit and push updated version files
+      - name: Commit Version Bump
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add clicreport-assessment-engine.php readme.txt
+          if [ -f config/constants.php ] && ! git diff --quiet config/constants.php; then
+            git add config/constants.php
+          fi
+          git commit -m "chore(release): bump version to ${VERSION} [skip ci]"
+          git push origin HEAD:main
+
+      # 5. Stage clean plugin files and build release ZIP
+      - name: Stage Plugin & Build Release ZIP
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          STAGE_DIR="/tmp/plugin-build/${PLUGIN_SLUG}"
+          rm -rf /tmp/plugin-build
+          mkdir -p "${STAGE_DIR}"
+
+          rsync -a ./ "${STAGE_DIR}/" \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            --exclude='.gitignore' \
+            --exclude='.gitattributes' \
+            --exclude='.editorconfig' \
+            --exclude='tests/' \
+            --exclude='scripts/' \
+            --exclude='*.zip'
+
+          ZIP_NAME="${PLUGIN_SLUG}-${VERSION}.zip"
+          (cd /tmp/plugin-build && zip -qr "${GITHUB_WORKSPACE}/${ZIP_NAME}" "${PLUGIN_SLUG}")
+
+          echo "STAGE_DIR=${STAGE_DIR}" >> "$GITHUB_ENV"
+          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+
+      # 6. Install SFTP & SSH clients
+      - name: Install SFTP & SSH Clients
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lftp openssh-client
+
+      # 7. Deploy staged directory to WP Engine via SFTP
+      - name: Deploy to WP Engine via SFTP
+        env:
+          WPENGINE_SFTP_HOST: ${{ secrets.WPENGINE_SFTP_HOST }}
+          WPENGINE_SFTP_PORT: ${{ secrets.WPENGINE_SFTP_PORT }}
+          WPENGINE_SFTP_USERNAME: ${{ secrets.WPENGINE_SFTP_USERNAME }}
+          WPENGINE_SFTP_PASSWORD: ${{ secrets.WPENGINE_SFTP_PASSWORD }}
+          WPENGINE_SFTP_KNOWN_HOSTS: ${{ secrets.WPENGINE_SFTP_KNOWN_HOSTS }}
+          WPENGINE_SFTP_REMOTE_PATH: ${{ secrets.WPENGINE_SFTP_REMOTE_PATH }}
+        run: |
+          set -euo pipefail
+
+          test -d "${STAGE_DIR}"
+          test -n "${WPENGINE_SFTP_HOST}"
+          test -n "${WPENGINE_SFTP_PORT}"
+          test -n "${WPENGINE_SFTP_USERNAME}"
+          test -n "${WPENGINE_SFTP_PASSWORD}"
+          test -n "${WPENGINE_SFTP_KNOWN_HOSTS}"
+          test -n "${WPENGINE_SFTP_REMOTE_PATH}"
+
+          REMOTE_PATH="${WPENGINE_SFTP_REMOTE_PATH%/}"
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "${WPENGINE_SFTP_KNOWN_HOSTS}" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          lftp <<EOF
+          set cmd:fail-exit yes
+          set net:timeout 30
+          set net:max-retries 2
+          set sftp:connect-program "ssh -a -x -p ${WPENGINE_SFTP_PORT} -o UserKnownHostsFile=${HOME}/.ssh/known_hosts -o StrictHostKeyChecking=yes"
+
+          open -u "${WPENGINE_SFTP_USERNAME},${WPENGINE_SFTP_PASSWORD}" "sftp://${WPENGINE_SFTP_HOST}:${WPENGINE_SFTP_PORT}"
+          mkdir -p "${REMOTE_PATH}"
+          mirror --reverse --delete --verbose --parallel=2 "${STAGE_DIR}" "${REMOTE_PATH}"
+          bye
+          EOF
+
+      # 8. Create annotated Git tag and publish GitHub Release after SFTP succeeds
+      - name: Create & Push Annotated Git Tag
+        env:
+          VERSION: ${{ steps.bump.outputs.version }}
+        run: |
+          git tag -a "v${VERSION}" -m "Release v${VERSION}"
+          git push origin "v${VERSION}"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.bump.outputs.version }}
+          name: ClicReport Assessment Engine v${{ steps.bump.outputs.version }}
+          files: ${{ env.ZIP_NAME }}
+          generate_release_notes: true

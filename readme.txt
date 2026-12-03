@@ -4,7 +4,7 @@ Tags: assessment, psychology, clinical reports, scoring, shortcode
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: Proprietary
 License URI: https://clicreport.com
 

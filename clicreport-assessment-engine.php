@@ -75,3 +75,32 @@ function crae(): \ClicReport\AssessmentEngine\Core\Plugin
 add_action('plugins_loaded', static function (): void {
     crae()->boot();
 }, 10);
+
+/**
+ * 8. Register GitHub-based plugin updates.
+ */
+$crae_update_checker_file = CRAE_PLUGIN_DIR
+    . 'includes/UpdateChecker/plugin-update-checker/plugin-update-checker.php';
+
+if (defined('WP_PLUGIN_DIR') && function_exists('wp_parse_url') && is_readable($crae_update_checker_file)) {
+    require_once $crae_update_checker_file;
+
+    if (class_exists(\YahnisElsts\PluginUpdateChecker\v5\PucFactory::class)) {
+        $crae_update_checker = \YahnisElsts\PluginUpdateChecker\v5\PucFactory::buildUpdateChecker(
+            'https://github.com/AmriShanab/clicreport-assessment-engine-wp/',
+            CRAE_PLUGIN_FILE,
+            'clicreport-assessment-engine'
+        );
+
+        // Use production releases from the main branch.
+        $crae_update_checker->setBranch('main');
+
+        // Download our correctly structured plugin ZIP from GitHub Releases.
+        $crae_vcs_api = $crae_update_checker->getVcsApi();
+        if (is_object($crae_vcs_api) && method_exists($crae_vcs_api, 'enableReleaseAssets')) {
+            $crae_vcs_api->enableReleaseAssets(
+                '/^clicreport-assessment-engine-\d+\.\d+\.\d+\.zip$/i'
+            );
+        }
+    }
+}

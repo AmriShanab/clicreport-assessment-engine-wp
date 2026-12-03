@@ -1,0 +1,73 @@
+/* --- Only the declarations global does not already have --- */
+table tr td:nth-child(5),
+table tr td:nth-child(6),
+table tr td:nth-child(7) {
+  text-align: center;
+}
+
+table tr td span {
+  background: transparent !important;
+}
+
+td {
+  backgrgound: transparent; /* typo, never worked */
+}
+
+/* --- Classes not in global --- */
+.green-box {
+  margin-left: 350px;
+  padding: 20px 10px 20px 15px;
+  border: 5px solid #d9ead5;
+}
+
+/* tfoot tr#must td {
+  font-size: 13px;
+  border: none;
+}
+tfoot tr#must td:nth-child(1) {
+  background-color: #ffe699;
+  text-align: center;
+}
+tfoot tr#must td:nth-child(2) {
+  background-color: #e06c6c;
+  text-align: center;
+  padding-right: 50px;
+}
+tfoot tr#must td:nth-child(3) {
+  padding-left: 22px;
+  text-align: left;
+} */
+
+/* .table_bord {
+  border: 2px solid #000000;
+} */
+
+.informant_two,
+.informant_three .informant_four .informant_five {
+  line-height: 50px;
+}
+/* 
+.wit1 {
+  width: 13% !important;
+} */
+
+.mb-10 {
+  margin-bottom: 10px;
+}
+
+.lowercase {
+  text-transform: lowercase;
+}
+
+.stars-size {
+  font-size: 20px;
+}
+
+.star-table {
+  text-align: center;
+}
+
+.title-tr-background td {
+  background-color: black !important;
+  color: white;
+}
