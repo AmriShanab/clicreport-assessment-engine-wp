@@ -1,151 +1,38 @@
 /**
  * Custom Template Styles: WISC-V First Seven (report-wisc-v-first-seven)
- * Aligns action/copy image cards cleanly on desktop and stacks them at the end on mobile.
+ * Keeps clickreport-global.css layout intact and aligns the 3 copy images in one row.
  */
 
-.cr-report {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: flex-start;
-	gap: 24px;
-}
-
-.cr-report .left {
-	display: flex;
-	flex-direction: column;
-}
-
-.cr-report .table-container {
-	overflow-x: auto;
-	-webkit-overflow-scrolling: touch;
-}
-
-.cr-report .action-buttons {
-	margin-top: 20px;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 16px;
-	width: 100%;
-}
-
-.cr-report .generate-narrative {
-	min-width: 220px;
-	padding: 12px 24px;
-	border-radius: 8px;
-	font-weight: 600;
-	cursor: pointer;
-	transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.cr-report .generate-narrative:hover:not(:disabled) {
-	transform: translateY(-1px);
-}
-
-.cr-report .generate-narrative:disabled {
-	opacity: 0.7;
-	cursor: wait;
-}
-
 .cr-report .copy-buttons {
-	position: relative;
-	display: flex;
-	flex-wrap: nowrap;
+	display: flex !important;
+	flex-wrap: nowrap !important;
 	justify-content: center;
-	align-items: stretch;
-	gap: 14px;
+	align-items: center;
+	gap: 12px;
 	width: 100%;
-	margin: 0 auto;
 }
 
 .cr-report .copy-buttons .copy-btn {
-	display: flex;
+	flex: 0 1 130px;
+	max-width: 130px;
+	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	flex: 0 1 135px;
-	max-width: 140px;
-	padding: 0;
-	border-radius: 12px;
-	overflow: hidden;
-	box-shadow: 0 2px 8px rgba(10, 35, 66, 0.08);
-	transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-
-.cr-report .copy-buttons .copy-btn:hover {
-	transform: translateY(-2px);
-	box-shadow: 0 6px 16px rgba(10, 35, 66, 0.14);
 }
 
 .cr-report .copy-buttons .copy-btn img {
 	width: 100%;
 	height: auto;
 	display: block;
-	object-fit: contain;
 }
 
-.cr-report .copied-table,
-.cr-report .copied-table-picture {
-	position: absolute;
-	bottom: -34px;
-	left: 50%;
-	transform: translateX(-50%);
-	padding: 4px 12px;
-	border-radius: 999px;
-	background: #0f5132;
-	color: #ffffff;
-	font-size: 12px;
-	font-weight: 600;
-	white-space: nowrap;
-	z-index: 5;
-}
-
-/* Smaller devices: stack sections cleanly and keep action/copy buttons at the end */
-@media (max-width: 991px) {
-	.cr-report {
-		flex-direction: column;
-		gap: 20px;
-	}
-
-	.cr-report .left,
-	.cr-report .right {
-		width: 100% !important;
-		float: none !important;
-	}
-
-	.cr-report .left {
-		order: 1;
-	}
-
-	.cr-report .right {
-		order: 2;
-	}
-
-	.cr-report .action-buttons {
-		order: 99;
-		margin-top: 16px;
-		margin-bottom: 12px;
-	}
-
+@media (max-width: 768px) {
 	.cr-report .copy-buttons {
-		flex-wrap: wrap;
-		gap: 10px;
+		gap: 8px;
 	}
 
 	.cr-report .copy-buttons .copy-btn {
-		flex: 0 1 115px;
-		max-width: 125px;
-	}
-}
-
-@media (max-width: 480px) {
-	.cr-report .generate-narrative {
-		width: 100%;
-		max-width: 280px;
-	}
-
-	.cr-report .copy-buttons .copy-btn {
-		flex: 0 1 calc(33.333% - 8px);
-		min-width: 92px;
-		max-width: 112px;
+		flex: 1 1 0;
+		max-width: 110px;
 	}
 }
