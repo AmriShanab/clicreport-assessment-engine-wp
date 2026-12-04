@@ -1305,7 +1305,7 @@ tr td.w-170 {
 #content.cr-report:not(.cr-classic-reports)
   :is(#table-container, .table-container)
   :is(.last-row) {
-  border-top: 2.6px solid #6e767a;
+  border-top: 2.6px solid #6e767a !important;
 }
 #content.cr-report:not(.cr-classic-reports)
   :is(#table-container, .table-container)
