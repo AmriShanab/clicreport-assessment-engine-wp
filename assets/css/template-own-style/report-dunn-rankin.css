@@ -261,3 +261,7 @@ canvas {
   font-weight: 700;
   text-align: center;
 }
+#content.cr-report .table-copy-buttons {
+  justify-content: center;
+  margin-top: 20px;
+}
