@@ -983,7 +983,7 @@ tr td.w-170 {
   text-align: left !important;
 }
 #content.cr-report :is(.narrative-title, .summary-title) .mvboli {
-  font-family: var(--cr-font);
+  font-family: "mvboli", "MV Boli", cursive;
   font-weight: 800;
   color: var(--cr-accent-soft);
 }
