@@ -250,9 +250,9 @@ final class ArchetypeProcessorsTest {
             }
         }
 
-        // Batch 1 (Wechsler Cognitive): WAIS-IV / WAIS-V / WPPSI-IV / WISC-V Ancillary
+        // Batch 1 (Wechsler Cognitive): WAIS-IV / WAIS-V / WPPSI-IV
         $dualProc = ArchetypeFactory::create( 'dual_standard_scaled' );
-        foreach ( [ 'report-wisc-v-ancillary', 'report-wais-iv', 'wais5', 'report-wppsi-iv', 'report-wppsi-iv-2', 'report-wippsi-iv' ] as $wechslerSlug ) {
+        foreach ( [ 'report-wais-iv', 'wais5', 'report-wppsi-iv', 'report-wppsi-iv-2', 'report-wippsi-iv' ] as $wechslerSlug ) {
             $tpl = $templateRepo->findBySlug( $wechslerSlug );
             if ( ! empty( $tpl ) ) {
                 $out = $dualProc->process( $tpl, [], [], [
@@ -265,6 +265,19 @@ final class ArchetypeProcessorsTest {
                 CraeAssert::contains( 'Significantly Below Average', $out['narrative_html'], $wechslerSlug . ' uses Wechsler <70 classification' );
                 CraeAssert::contains( 'Scaled Score of 10', $out['narrative_html'], $wechslerSlug . ' classifies subtest 1-19 as Scaled Score' );
             }
+        }
+
+        // Dedicated WISC-V Ancillary Indices test
+        $ancillaryTpl = $templateRepo->findBySlug( 'report-wisc-v-ancillary' );
+        if ( ! empty( $ancillaryTpl ) ) {
+            $out = $dualProc->process( $ancillaryTpl, [], [], [
+                'first_name'              => 'Alex',
+                'gender'                  => 'male',
+                'show_auditory'           => true,
+                'auditory_working_memory' => 65,
+            ], $narrativeRepo );
+            CraeAssert::contains( 'Auditory Working Memory:', $out['narrative_html'], 'report-wisc-v-ancillary formats Auditory Working Memory' );
+            CraeAssert::contains( 'Significantly Below Average', $out['narrative_html'], 'report-wisc-v-ancillary uses Wechsler <70 classification' );
         }
 
         // Batch 2 (BASC-3 Remaining): Adaptive reversed T-scores & multi-rater agreement
