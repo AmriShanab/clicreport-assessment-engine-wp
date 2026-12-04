@@ -1205,7 +1205,7 @@ tr td.w-170 {
   )
   tbody
   :is(tr.grey, tr.grey td, td.grey) {
-  background: var(--cr-band) !important;
+  background: var(--cr-band);
   color: var(--cr-ink);
 }
 #content.cr-report:not(.cr-classic-reports)
