@@ -1685,8 +1685,8 @@ tr td.w-170 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 10px;
 }
 
 #content.cr-report .copy-bell-curve {
@@ -1695,7 +1695,7 @@ tr td.w-170 {
   justify-content: center;
   gap: 6px;
   float: none !important;
-  margin: 0;
+  margin: 0 0 0 auto;
   min-width: 140px;
   height: 36px;
   padding: 0 16px;
