@@ -3,11 +3,10 @@
   background: #cfcfcf !important;
 }
 
-/* Table text styling */
+/* Table background reset (inherits Poppins font from clickreport-global.css) */
 table p,
 table tr td,
 table tr td span {
-  font-family: Arial, Helvetica, sans-serif;
   background: transparent !important;
 }
 
@@ -148,6 +147,39 @@ canvas {
   margin: 0;
 }
 
+/* Copy buttons: centered below table on desktop, below Generate Narrative on mobile */
+#content.cr-report .table-copy-buttons {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+@media (max-width: 1280px) {
+  #content.cr-report {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #content.cr-report .left,
+  #content.cr-report .right {
+    display: contents;
+  }
+
+  #content.cr-report .left > * {
+    order: 1;
+  }
+
+  #content.cr-report .right > * {
+    order: 2;
+  }
+
+  #content.cr-report .left > .table-copy-buttons {
+    order: 3;
+    justify-content: center;
+    margin-top: 24px;
+    width: 100%;
+  }
+}
+
 /* Dunn-Rankin score-entry and summary tables */
 #content.cr-report .adult,
 #content.cr-report .smalltable {
@@ -207,6 +239,7 @@ canvas {
 #content.cr-report .adult td,
 #content.cr-report .smalltable td {
   background: #fff !important;
+  font-family: var(--cr-font);
 }
 
 #content.cr-report .adult td:first-child,
@@ -260,41 +293,4 @@ canvas {
   font: inherit;
   font-weight: 700;
   text-align: center;
-}
-#content.cr-report .table-copy-buttons {
-  justify-content: center;
-  margin-top: 20px;
-}
-/* Desktop: centered below the table inside .left */
-#content.cr-report .table-copy-buttons {
-  justify-content: center;
-  margin-top: 20px;
-}
-
-/* Mobile / Tablet (<= 1280px): move copy buttons below the Generate Narrative button */
-@media (max-width: 1280px) {
-  #content.cr-report {
-    display: flex;
-    flex-direction: column;
-  }
-
-  #content.cr-report .left,
-  #content.cr-report .right {
-    display: contents;
-  }
-
-  #content.cr-report .left > * {
-    order: 1;
-  }
-
-  #content.cr-report .right > * {
-    order: 2;
-  }
-
-  #content.cr-report .left > .table-copy-buttons {
-    order: 3;
-    justify-content: center;
-    margin-top: 24px;
-    width: 100%;
-  }
 }
