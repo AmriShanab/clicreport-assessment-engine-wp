@@ -4,7 +4,7 @@ Tags: assessment, psychology, clinical reports, scoring, shortcode
 Requires at least: 6.2
 Tested up to: 6.7
 Requires PHP: 8.0
-Stable tag: 1.1.32
+Stable tag: 1.1.33
 License: Proprietary
 License URI: https://clicreport.com
 
@@ -34,6 +34,10 @@ ClicReport Assessment & Clinical Narrative Engine moves psychometric scoring, mu
 * `[clicreport_demo]` — Interactive live plugin + code demo showing all 5 archetypes, live JS snippets, and request/response JSON.
 
 == Changelog ==
+
+= 1.1.33 - 2026-12-04 =
+* Bell Curve Design updated
+
 
 = 1.1.32 - 2026-12-04 =
 * ClickRepor's font updated and improve the bell curve design
