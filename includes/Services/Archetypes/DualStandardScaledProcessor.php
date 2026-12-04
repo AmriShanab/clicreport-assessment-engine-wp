@@ -934,9 +934,13 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
             'show_verbal'       => 'verbal',
         ];
 
+        $isChecked = static function ( string $key ) use ( $inputData ): bool {
+            return filter_var( $inputData[ $key ] ?? false, FILTER_VALIDATE_BOOLEAN );
+        };
+
         $anyChecked = false;
         foreach ( $indices as $chk => $key ) {
-            if ( ! empty( $inputData[ $chk ] ) ) {
+            if ( $isChecked( $chk ) ) {
                 $anyChecked = true;
                 break;
             }
@@ -951,25 +955,25 @@ final class DualStandardScaledProcessor implements ArchetypeProcessorInterface
         $veciCl = AssessmentScorer::classifyStandardScore( $this->extractScoreValue( $inputData, 'verbal' ) ?? 100, 85.0, 'wechsler' );
 
         $paragraphs = [];
-        if ( ! empty( $inputData['show_auditory'] ) || ! $anyChecked ) {
+        if ( $isChecked( 'show_auditory' ) || ! $anyChecked ) {
             $paragraphs[] = "<p class='auditory-row'><b>Auditory Working Memory:</b> The Auditory Working Memory Index measures a person's ability to register, maintain, and manipulate verbally-presented information. For Auditory Working Memory tasks, {$name} was required to listen closely to numbers and letters presented verbally, then recall or sequence them aloud. This ability involves active listening, concentration, and recall. In the classroom, Auditory Working Memory plays a key role in a person's ability to follow verbally presented multi-step directions. {$possName} performance on the measures of Auditory Working Memory fell within the {$awmCl['range']} range (SS= {$awmCl['score']}; PR= {$awmCl['percentile']}). {$his_her_cap} performance on the Auditory Working Memory tasks suggests that these skills {$facilitate($awmCl)} learning and performance.</p>";
         }
-        if ( ! empty( $inputData['show_quantitative'] ) ) {
+        if ( $isChecked( 'show_quantitative' ) ) {
             $paragraphs[] = "<p class='quantitative-row'><b>Quantitative Reasoning:</b> The Quantitative Reasoning Index refers to an individual's ability to perform mental math operations and comprehend abstract relationships. Examples of Quantitative Reasoning include: habits of creating a coherent representation of the problem at hand considering the units involved, attending to the meaning of quantities (not just how to compute them), and knowing and flexibly using different properties of operations and objects. {$possName} performance on the measures of Quantitative Reasoning fell within the {$qrCl['range']} range (SS= {$qrCl['score']}; PR= {$qrCl['percentile']}). {$his_her_cap} performance on the Quantitative Reasoning tasks suggests that these skills {$facilitate($qrCl)} learning and performance.</p>";
         }
-        if ( ! empty( $inputData['show_nonverbal'] ) ) {
+        if ( $isChecked( 'show_nonverbal' ) ) {
             $paragraphs[] = "<p class='nonverbal-row'><b>Nonverbal Intelligence:</b> Nonverbal intelligence is the ability to analyze information and solve problems using visual, or hands-on, reasoning; it is the ability to make sense of the world without using words. In addition, Nonverbal Intelligence allows us to think through, plan for, and implement projects. We also use nonverbal intelligence to organize and manage our time and belongings. {$possName} performance on the measures of Nonverbal Reasoning fell within the {$nvCl['range']} range (SS= {$nvCl['score']}; PR= {$nvCl['percentile']}). {$his_her_cap} performance on the Nonverbal Intelligence tasks suggests that these skills {$facilitate($nvCl)} learning and performance.</p>";
         }
-        if ( ! empty( $inputData['show_general'] ) ) {
+        if ( $isChecked( 'show_general' ) ) {
             $paragraphs[] = "<p class='general-row'><b>General Ability Index:</b> Cognitive, or mental, processes are foundational skills used in the act of thinking, remembering, and learning. These processes, along with other abilities and traits, combine to form an individual's general intellectual ability. Tests administered in the school environment do not capture every aspect of intelligence; however, these tests are useful in predicting how intense instruction needs to be in order for the individual to master academic content. {$possName} overall performance on the school-based measure of cognitive processing abilities falls within the {$gaCl['range']} range (SS= {$gaCl['score']}; PR= {$gaCl['percentile']}).</p>";
         }
-        if ( ! empty( $inputData['show_cognitive'] ) ) {
+        if ( $isChecked( 'show_cognitive' ) ) {
             $paragraphs[] = "<p class='cognitive-row'><b>Cognitive Proficiency:</b> The Cognitive Proficiency Index provides an estimate of the efficiency with which information is processed. Cognitive Proficiency can also be thought of as the speed at which an individual can comprehend new material. This index is a combination of {$possName} working memory and processing speed abilities. Proficient processing, through quick visual speed and good mental control, facilitates fluid reasoning and the acquisition of new material by reducing the cognitive demands of novel or higher order tasks. {$possName} overall performance on the school-based measure of Cognitive Proficiency abilities falls within the {$cpCl['range']} range (SS= {$cpCl['score']}; PR= {$cpCl['percentile']}).</p>";
         }
-        if ( ! empty( $inputData['show_storage'] ) ) {
+        if ( $isChecked( 'show_storage' ) ) {
             $paragraphs[] = "<p class='storage-row'><b>Long Term Retrieval (Glr):</b> Long Term Retrieval is defined as an individual's ability to store information efficiently and retrieve it later through association. Naming Speed tasks measure how automatically an individual can recall and retrieve basic information (letter names and item quantities). Symbol Translation tasks measure the amount of new information learned with repetition, how much information is retained over time, and an individual's ability to retain newly learned information over time. {$possName} overall ability to learn new information and retrieve stored information was measured to be within the {$srCl['range']} (SS= {$srCl['score']}; PR= {$srCl['percentile']}). {$his_her_cap} performance on the Long Term Retrieval tasks suggests that these skills {$facilitate($srCl)} {$his_her} learning and performance. {$possName} General Ability Index (GAI) reflects {$his_her} overall verbal and visual problem-solving skills. (Working memory and processing speed are excluded from this score). {$possName} Nonverbal Index score reflects {$his_her} combined visual-spatial and fluid reasoning skills. {$his_her_cap} Cognitive Proficiency Index score reflects overall performance on tasks involving attention, memory, and processing speed.</p>";
         }
-        if ( ! empty( $inputData['show_verbal'] ) ) {
+        if ( $isChecked( 'show_verbal' ) ) {
             $paragraphs[] = "<p class='verbal-row'><b>Verbal Expanded Crystallized (VECI):</b> The VECI provides a broad measure of {$possName} ability to access and apply acquired word knowledge and general knowledge. The application of this knowledge involves verbal concept formation and expression; abstract verbal reasoning; and long-term retrieval. All items on the subtests that contribute to these index scores, even the Vocabulary picture items, required a verbal response. {$possName} received an overall VECI score within the {$veciCl['range']} range (SS= {$veciCl['score']}; PR= {$veciCl['percentile']}). High VECI scores indicate strong crystallized abilities, a well-developed verbal reasoning system and fund of acquired general factual and practical knowledge. High scores also imply strong word knowledge acquisition, effective information retrieval, good ability to reason and solve verbal problems, and effective communication of learned material.</p>";
         }
 
