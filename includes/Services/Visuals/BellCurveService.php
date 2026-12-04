@@ -169,7 +169,7 @@ final class BellCurveService {
         $html     = "<div class='summary-title bell-curve-header'>";
         $html    .= "<div class='copying-bell-curve' style='display:none;'>Copying...</div>";
         $html    .= "<div class='copied-bell-curve' style='display:none;'>Copied!</div>";
-        $html    .= "<h1><span class='text-white bold mvboli'>ClickReport's</span> {$safeName} Bell Curve:";
+        $html    .= "<h1><span class='text-white bold mvboli'>ClickReport's</span>Bell Curve:";
         $html    .= "<button type='button' class='copy-bell-curve' id='copy-bell-curve'>Copy Bell Curve</button>";
         $html    .= "</h1></div>";
 
