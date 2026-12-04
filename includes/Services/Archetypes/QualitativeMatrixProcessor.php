@@ -33,6 +33,10 @@ final class QualitativeMatrixProcessor implements ArchetypeProcessorInterface {
             $inputData['gender'] ?? ( $inputData['examinee']['gender'] ?? 'male' )
         );
 
+        if ( $slug === 'report-dunn-rankin' ) {
+            return $this->processDunnRankin( $inputData, $context );
+        }
+
         $narrativeHtml   = '';
         $scoresEvaluated = [];
 
@@ -179,6 +183,53 @@ final class QualitativeMatrixProcessor implements ArchetypeProcessorInterface {
             'pronouns'         => $context,
             'scores_evaluated' => $scoresEvaluated,
             'narrative_html'   => $narrativeHtml,
+        ];
+    }
+
+    /**
+     * Dedicated clinical processor for Dunn-Rankin Reward Preference Inventory matching the live site.
+     */
+    private function processDunnRankin( array $inputData, array $context ): array {
+        $name     = ! empty( $context['name'] ) ? esc_html( $context['name'] ) : 'the examinee';
+        $possName = ! empty( $context['possessive_name'] ) ? esc_html( $context['possessive_name'] ) : "the examinee's";
+        $he_she   = ! empty( $context['subject'] ) ? esc_html( $context['subject'] ) : 'he';
+        $his_her  = ! empty( $context['possessive'] ) ? esc_html( $context['possessive'] ) : 'his';
+        $him_her  = ! empty( $context['object'] ) ? esc_html( $context['object'] ) : 'him';
+
+        $scores = is_array( $inputData['scores'] ?? null ) ? $inputData['scores'] : $inputData;
+        $labels = [
+            'approval' => 'adult approval',
+            'peer'     => 'peer approval',
+            'tan'      => 'tangibles',
+            'com'      => 'competition',
+            'inde'     => 'independence',
+        ];
+
+        $numericScores = [];
+        foreach ( $labels as $key => $label ) {
+            if ( isset( $scores[ $key ] ) && is_numeric( $scores[ $key ] ) ) {
+                $numericScores[ $key ] = (float) $scores[ $key ];
+            }
+        }
+
+        $highest = '';
+        $lowest  = '';
+        if ( ! empty( $numericScores ) && max( $numericScores ) > 0 ) {
+            $maxVal = max( $numericScores );
+            $minVal = min( $numericScores );
+            $maxKeys = array_keys( $numericScores, $maxVal, true );
+            $minKeys = array_keys( $numericScores, $minVal, true );
+            $highest = $labels[ $maxKeys[0] ] . '.';
+            $lowest  = $labels[ $minKeys[0] ] . '.';
+        }
+
+        $narrative = "<p>In order to better understand {$possName} personal reward preferences, {$he_she} was given the Dunn Rankin Preference Inventory. This inventory is designed to identify what a student is willing to work for. It compares preference for tangibles (candy, stickers, pencils, etc.), independence, adult approval, competition, or peer approval. Information from this preference inventory can be used to design a motivational behavior plan. {$possName} answers revealed that {$he_she} values {$highest} Additionally, {$his_her} preference selections indicate that the least motivating factor for {$him_her} is {$lowest}</p>";
+
+        return [
+            'examinee'         => $context['examinee_name'],
+            'pronouns'         => $context,
+            'scores_evaluated' => $numericScores,
+            'narrative_html'   => $narrative,
         ];
     }
 }
