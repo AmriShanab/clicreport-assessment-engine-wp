@@ -50,6 +50,17 @@
   }
 }
 
+/* Hide ancillary index rows on initial load until their checkbox is checked (matches live site) */
+.auditory-row,
+.quantitative-row,
+.nonverbal-row,
+.general-row,
+.cognitive-row,
+.storage-row,
+.verbal-row {
+  display: none;
+}
+
 /* WISC-V Ancillary table column proportions: Composite/Subtest | Score | (CI) | Percentile | Descriptor */
 #table-container #table-cells thead td:first-child {
   width: 32%;
