@@ -265,3 +265,36 @@ canvas {
   justify-content: center;
   margin-top: 20px;
 }
+/* Desktop: centered below the table inside .left */
+#content.cr-report .table-copy-buttons {
+  justify-content: center;
+  margin-top: 20px;
+}
+
+/* Mobile / Tablet (<= 1280px): move copy buttons below the Generate Narrative button */
+@media (max-width: 1280px) {
+  #content.cr-report {
+    display: flex;
+    flex-direction: column;
+  }
+
+  #content.cr-report .left,
+  #content.cr-report .right {
+    display: contents;
+  }
+
+  #content.cr-report .left > * {
+    order: 1;
+  }
+
+  #content.cr-report .right > * {
+    order: 2;
+  }
+
+  #content.cr-report .left > .table-copy-buttons {
+    order: 3;
+    justify-content: center;
+    margin-top: 24px;
+    width: 100%;
+  }
+}
